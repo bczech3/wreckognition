@@ -1,0 +1,11 @@
+{
+  "part_urls": {
+    "aa": "https://replace-with-fresh-signed-link/xview2_geotiff.tgz.part-aa",
+    "ab": "https://replace-with-fresh-signed-link/xview2_geotiff.tgz.part-ab",
+    "ac": "https://replace-with-fresh-signed-link/xview2_geotiff.tgz.part-ac",
+    "ad": "https://replace-with-fresh-signed-link/xview2_geotiff.tgz.part-ad",
+    "ae": "https://replace-with-fresh-signed-link/xview2_geotiff.tgz.part-ae",
+    "af": "https://replace-with-fresh-signed-link/xview2_geotiff.tgz.part-af"
+  },
+  "geotransforms_url": "https://replace-with-fresh-signed-link/xbd_geotransforms.tar.gz"
+}

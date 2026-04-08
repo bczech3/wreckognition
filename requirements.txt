@@ -1,0 +1,14 @@
+# Core numerical and visualization libraries
+numpy
+matplotlib
+
+# Deep learning stack
+torch
+torchvision
+timm
+
+# Notebook workflow
+jupyter
+
+# Optional evaluation utilities
+pytorch-fid
