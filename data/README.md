@@ -18,4 +18,9 @@ Here are the steps to obtain organized data:
     mkdir geotiffs
 5. Extract contents of folder into geotiffs folder:
     tar -xvzf xview2_geotiff.tgz -C geotiffs
-
+6. Combine training data by moving Tier1 and Tier3 images and targets (masks) into a single directory (train)
+    mkdir -p train/images train/masks
+    mv tier1/images/* train/images/
+    mv tier3/images/* train/images/
+    mv tier1/targets/* train/masks/
+    mv tier3/targets/* train/masks/

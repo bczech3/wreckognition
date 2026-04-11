@@ -6,6 +6,7 @@ dataset:
 
 model:
   name: "swin_unet"
+  #maybe add embed_dim- Update UpBlock from swin_unet.py to calculate based on embed_dim
 
 optimizer:
   type: "AdamW" #May experiment with SGD later.

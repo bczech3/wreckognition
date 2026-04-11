@@ -57,7 +57,7 @@ class XviewSingleDataset(Dataset):
 
         self.names = ids
         
-        self.cache = {}
+        # self.cache = {}
 
     def __len__(self):
         return len(self.names)
@@ -92,7 +92,7 @@ class XviewSingleDataset(Dataset):
         # ToTensorV2 converts to (C, H, W), so we concat on dim 0
         combined_image = torch.cat([sample['image'], sample['image1']], dim=0)
 
-        # 7. Prepare Target Masks (One-Hot style for Damage levels)
+        # Prepare Target Masks (One-Hot style for Damage levels)
         # sample['mask'] shape is (H, W, 2) after transform
         mask_data = sample['mask']
         h, w = mask_data.shape[:2]
