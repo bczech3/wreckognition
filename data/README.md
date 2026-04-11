@@ -1,10 +1,21 @@
 # Data Directory
 
-Store downloaded and extracted xBD/xView2 data here.
-
-Suggested local layout:
-- `raw/` for downloaded multipart archives and merged tarballs
-- `processed/` for extracted imagery, masks, and derived artifacts
-- `splits/` for train/val/test manifests if you generate them
-
 This directory is intended for local data and should remain out of version control except for lightweight docs like this file.
+
+Store the preprocessed/organized xBD/xView2 data here.
+
+Data comes from https://xview2.org/download-links
+Training data consists of images and target masks from tier1 and tier3 folders.
+Models should be evaluated on the hold folder (holdout set).
+
+Here are the steps to obtain organized data:
+1. Go to URL specified above, download parts 1 through 6
+2. Verify file integrity for each downloaded part by using the following command:
+    shasum -a 1 FILENAME
+3. Merge all .tgz files into one file:
+    cat xview2_geotiff.tgz.part-a? > xview2_geotiff.tgz
+4. Create destination folder with all data:
+    mkdir geotiffs
+5. Extract contents of folder into geotiffs folder:
+    tar -xvzf xview2_geotiff.tgz -C geotiffs
+

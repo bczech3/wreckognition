@@ -1,0 +1,17 @@
+dataset:
+  root_path: "/scratch/dsmith728/xView2/train" 
+  folds_csv: "folds.csv"
+  batch_size: 8  #24    
+  num_workers: 4
+
+model:
+  name: "swin_unet"
+
+optimizer:
+  type: "AdamW" #May experiment with SGD later.
+  lr: 0.00006
+  weight_decay: 0.01
+  epochs: 50
+
+loss:
+  type: "BCEWithLogitsLoss" #"BCEWithLogitsLoss" or "CrossEntropyLoss". May experiment with focal and dice losses later

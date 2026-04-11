@@ -1,0 +1,28 @@
+name: wreckognition_env 
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.12
+  - pytorch
+  - torchvision
+  - pytorch-cuda=12.1   
+  - torchvision
+  - pandas
+  - numpy
+  - pyyaml
+  - matplotlib
+  - jupyter
+  - opencv #cv2
+  - joblib
+  - tqdm
+  - pillow 
+  - scikit-learn
+  - shapely
+  - pip
+  - pip:
+    - albumentations>=0.4.1 
+    - timm
+    - setuptools 
