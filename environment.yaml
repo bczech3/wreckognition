@@ -11,7 +11,7 @@ dependencies:
   - pytorch-cuda=12.1   
   - torchvision
   - pandas
-  - numpy
+  - numpy<2.0
   - pyyaml
   - matplotlib
   - jupyter
@@ -26,3 +26,4 @@ dependencies:
     - albumentations>=0.4.1 
     - timm
     - setuptools 
+    - scikit-image

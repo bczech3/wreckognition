@@ -1,8 +1,8 @@
 dataset:
-  root_path: "/scratch/dsmith728/xView2/train" 
+  root_path: /storage/ice1/7/8/dsmith728/wreckognition/data/train #"/home/hice1/dsmith728/scratch/wreckognition/data/train" 
   folds_csv: "folds.csv"
   batch_size: 8  #24    
-  num_workers: 4
+  num_workers: 8
 
 model:
   name: "swin_unet"
