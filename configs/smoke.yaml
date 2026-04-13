@@ -1,0 +1,18 @@
+stage: 1
+model: localizer_swin
+pretrained: true
+data_dir: ../tier3
+crop_size: 256
+batch_size: 4
+num_workers: 0
+max_samples: 20
+epochs: 2
+checkpoint_dir: outputs/smoke
+
+optimizer:
+  lr: 0.0001
+  weight_decay: 0.01
+  min_lr: 0.0000001
+
+loss:
+  name: bce

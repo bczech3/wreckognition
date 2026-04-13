@@ -1,14 +1,28 @@
 # Core numerical and visualization libraries
 numpy
 matplotlib
+pandas
 
 # Deep learning stack
 torch
 torchvision
 timm
+segmentation-models-pytorch
+
+# Data augmentation
+albumentations
+opencv-python-headless
+
+# Training utilities
+pyyaml
+tqdm
+
+# Data splitting and geometry
+scikit-learn
+shapely
 
 # Notebook workflow
 jupyter
-
-# Optional evaluation utilities
-pytorch-fid
+ipykernel
+ipywidgets
+python-dotenv
