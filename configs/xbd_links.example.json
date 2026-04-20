@@ -1,10 +1,10 @@
 {
   "part_urls": {
-    "aa": "https://download.xview2.org/xview2_geotiff.tgz.part-aa?Expires=1776723470&Signature=W2VQlBIsoEMXfupcDWZ33AMaspps3Cd31ZDUIzVUNa5Q8Q7w967hAo~ieq0eMilvtQ98VLhTAA1ECWkd-bRJo4tjFW~fPm0EjkxOfpEWD3eCNaqteFEcpN~VuKspnIWjyIo0IVij31VciuRjSGP5aM35npTb5c3PQU0i6i5~ks6wFc0wU~Ihe0ocVrdtLaU8Ot95TzdIZWxWY352COIOJwwdBkQO~MLpRMMe0dIur9h0F0Ge2ObBNV0XlO~eaIStq0x3Mu3rbSZB7v1lvL2LzwbGCfaQDx0MfHhPkmK9v~MNH4jTp1-kCWrg-eyt3ub-9du9Hu4blitbr0PR0jRciw__&Key-Pair-Id=APKAIKGDJB5C3XUL2DXQ",
-    "ab": "https://download.xview2.org/xview2_geotiff.tgz.part-ab?Expires=1776723470&Signature=SvEIzoLgMgsajiOLN862A8euOAgjVROxpTpu-ESy5uDc-mLQarW1MYTKoEc84BUOz~slbKkYO6cSKL07CaH7tKhxi75yQcO2KJVh2733~JRG-Rl4uYWAAeth7-ciWPV0aJ8NN8FCoq3opfQFr3txdozCK5IKeIRCqVXv9fEM3tlZsYZ-zEUBkClor3WV8LzABiITFgIw~-rJfDjaoLBPzHq-vFkjtkC8cccT17lN9DCQPMowUO-SPkdQTQK0Xp0OSAqHea99OGKvr1X8bQs3uQ6O7N5h5pBEHP3qsibASmcsw5dxcStdZzU1MoJzLnmJRUC0ksKSvJQE-z7tYbMfwQ__&Key-Pair-Id=APKAIKGDJB5C3XUL2DXQ",
-    "ac": "https://download.xview2.org/xview2_geotiff.tgz.part-ac?Expires=1776723471&Signature=OsiSa2RL2pX3eDQuMmNo3thfnM7z0703Gn7HOew7I4ohB4KEQe-aA6lgn6HBz12s8bhpp0qIMln0NepStxSWTYcz6qRbBIBe1YNwNf-z58~vTBrnJ7beNtqz4G1snSPNVzTrLOOnSrsA4UpaeM5cth3c-70YjmiXXXIQG9lczi2999xaVDQhb2NvNQForclPnmpYkm9P3hbiRTYr~wpo4omCpsfT19E7G2V~swyMxyDCRIM-FdrV0Ge9thf3mOd20OR~G4yUEDzXT~6TnlF2jvc-OvZMoYW1tt5WV83OsJ5x54Z6Gj4BFFDY4aKn9RlhuknzjUWEhK~v0QDdcJgQpA__&Key-Pair-Id=APKAIKGDJB5C3XUL2DXQ",
-    "ad": "https://download.xview2.org/xview2_geotiff.tgz.part-ad?Expires=1776723471&Signature=avmeotF8b7xUL5XVlHZfYjjYHVMPPccGlYtICvHtk-oTUOy8En7cv51fF0aknIuoNGgyQBMQzHElFiVD9aDHH24QjbVDlbeYwhXIzJh3UZRuUStJJZdWOC8XVnR~nmI0uYEBMJ8rlwbiPD8njL0wiVQ3L2wepz6lalOXeT7HiM24wQr5mcdnlc6dUhWJkKV2GjzpOVQLRyALeP1In4~OHFpLyeuoX48r8xtew3WJMSfZstNSFw6da~PHxpqS7GZkX1nUmyYWvKw5Ut5lR36zq1g-j93-qI6UajwxIOLzWYYuT-RwLNt~slaUgLB7bMPUNR8YTTdXznblG8Mb4sg5Fw__&Key-Pair-Id=APKAIKGDJB5C3XUL2DXQ",
-    "ae": "https://download.xview2.org/xview2_geotiff.tgz.part-ae?Expires=1776723471&Signature=gkFsFJy8nwWgX8qJcDmBreI~h088jg5Vgu~reUpswsc6cs9koMRO2nphqb6VXFJ0KBsjKexNIiowBWFApZC5eufMp7Vc7HjE-1rjoKbHp1W-mO8NLK359RX-EXm7Dl8~OjWRnfNk2d6shMJiMdN98VTC8Sbk5TUlOC8qY1BhTkP4rJpWW0i6Z3j24qTFAgE3k1rS1qg4bXAiSVkf8cwDHZ8MebsvzzN6K-K7VLpvlBOTE1jRfyIe2WjfI1e-Kag2wwVprmRm4DEUTQc-HKYM8tmUNaK-PLtKqNtz69-2wJi9Z0LVPB71fkU1Xap7pbDAarloReiraZGqARrpgyYRJQ__&Key-Pair-Id=APKAIKGDJB5C3XUL2DXQ",
-    "af": "https://download.xview2.org/xview2_geotiff.tgz.part-af?Expires=1776723471&Signature=QVwlLV3cOV9x-MQz6qztnlffh7slTLFrfKp~rtIPNX0PU0TXpuOMSYTJmPENbkQOTvORRrsy5MHsmGyF5yyoLeCVYcmloYQkFPGfHnuIHVoZr0kNFmfnGASi7ZPlPjrc0sytGzDmHTdYY6wEFS9u5UVBHW4pTtZsR83XVhYedLqDAoHaBilBg7~HliOn3I0Ub5--LqT8hhZuQR5T7O8LkqzYfiSNK~07ovkkzj53bGrDDEcJjzj-~HhhGM-ibIgof5qv~e-iEuvQABZENnkI1nsR5h-W~6hqnzFlPQUT3BcmWo-Vjeq7d9a3mdve0smrmm3pz3RwJZJa5ZJSY93vCQ__&Key-Pair-Id=APKAIKGDJB5C3XUL2DXQ"
+    "aa": "https://replace-with-fresh-signed-link/xview2_geotiff.tgz.part-aa",
+    "ab": "https://replace-with-fresh-signed-link/xview2_geotiff.tgz.part-ab",
+    "ac": "https://replace-with-fresh-signed-link/xview2_geotiff.tgz.part-ac",
+    "ad": "https://replace-with-fresh-signed-link/xview2_geotiff.tgz.part-ad",
+    "ae": "https://replace-with-fresh-signed-link/xview2_geotiff.tgz.part-ae",
+    "af": "https://replace-with-fresh-signed-link/xview2_geotiff.tgz.part-af"
   }
 }

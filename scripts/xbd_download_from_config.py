@@ -41,7 +41,6 @@ import shutil
 import sys
 import tarfile
 import time
-import zlib
 from pathlib import Path
 from typing import Any, Dict, Iterable, Mapping, Optional
 from urllib.error import HTTPError, URLError
@@ -285,12 +284,6 @@ def cleanup_files(paths: Iterable[Path]) -> None:
             print(f"[cleanup] removed {path}")
 
 
-def partial_archive_path(dest: Path, selected_parts: Iterable[str]) -> Path:
-    parts = list(selected_parts)
-    suffix = parts[0] if len(parts) == 1 else f"{parts[0]}-{parts[-1]}"
-    return dest / f"xview2_geotiff.partial-{suffix}.tgz"
-
-
 def is_within_directory(parent: Path, child: Path) -> bool:
     try:
         return os.path.commonpath([str(parent), str(child)]) == str(parent)
@@ -312,37 +305,6 @@ def extract_tgz(archive_path: Path, dest_dir: Path) -> None:
                 )
         tar.extractall(path=dest_dir)
     print(f"[done] extracted {archive_path.name}")
-
-
-def extract_partial_tgz(archive_path: Path, dest_dir: Path) -> None:
-    print(f"[extract-partial] {archive_path.name} -> {dest_dir}")
-    dest_dir.mkdir(parents=True, exist_ok=True)
-    base_dir = dest_dir.resolve()
-    extracted_members = 0
-
-    try:
-        with tarfile.open(archive_path, "r|gz") as tar:
-            for member in tar:
-                member_path = (dest_dir / member.name).resolve(strict=False)
-                if not is_within_directory(base_dir, member_path):
-                    raise DownloadError(
-                        f"Unsafe archive member path detected while extracting {archive_path.name}: "
-                        f"{member.name}"
-                    )
-                tar.extract(member, path=dest_dir)
-                extracted_members += 1
-    except (tarfile.ReadError, EOFError, zlib.error, OSError) as e:
-        if extracted_members == 0:
-            raise DownloadError(
-                f"Could not extract any files from partial archive {archive_path.name}: {e}"
-            ) from e
-        print(
-            f"[warn] partial archive ended early after extracting {extracted_members} member(s): {e}"
-        )
-    else:
-        print(f"[done] extracted complete archive stream from {archive_path.name}")
-
-    print(f"[done] extracted {extracted_members} member(s) from partial archive")
 
 
 def load_config(config_path: Path) -> Dict[str, Any]:
@@ -430,26 +392,10 @@ def parse_args() -> argparse.Namespace:
         help="Recreate the merged archive even if it already exists",
     )
     p.add_argument(
-        "--max-parts",
-        type=int,
-        default=None,
-        help="Limit number of parts to download, for example 1 for a quick test run",
-    )
-    p.add_argument(
         "--jobs",
         type=int,
-        default=None,
-        help="Number of parallel part downloads to start at once (default: one per selected part)",
-    )
-    p.add_argument(
-        "--allow-partial-merge",
-        action="store_true",
-        help="Merge whatever subset of parts was downloaded into a partial tgz archive",
-    )
-    p.add_argument(
-        "--allow-partial-extract",
-        action="store_true",
-        help="When using --allow-partial-merge, stream-extract whatever files are available",
+        default=len(PART_ORDER),
+        help="Number of parallel part downloads to start at once",
     )
     return p.parse_args()
 
@@ -484,18 +430,12 @@ def main() -> int:
         )
         return 2
 
-    if args.max_parts is not None:
-        if args.max_parts < 1:
-            raise DownloadError("--max-parts must be at least 1")
-        selected_parts = PART_ORDER[: args.max_parts]
-        print(f"Downloading only first {len(selected_parts)} part(s): {', '.join(selected_parts)}")
-    else:
-        selected_parts = PART_ORDER
+    selected_parts = PART_ORDER
 
-    jobs = len(selected_parts) if args.jobs is None else args.jobs
+    jobs = args.jobs
     if jobs < 1:
         raise DownloadError("--jobs must be at least 1")
-    jobs = min(jobs, len(selected_parts))
+    jobs = min(jobs, len(PART_ORDER))
 
     print(f"Config: {config_path}")
     print(f"Destination: {dest}")
@@ -511,44 +451,18 @@ def main() -> int:
     )
     part_paths = [part_paths_by_suffix[suffix] for suffix in selected_parts]
 
-    full_download = len(selected_parts) == len(PART_ORDER)
-
     if not args.skip_merge:
-        if not full_download:
-            if not args.allow_partial_merge:
-                print("[skip] merge skipped because not all parts were downloaded")
-            else:
-                partial_path = partial_archive_path(dest, selected_parts)
-                if partial_path.exists() and not args.force_remerge:
-                    print(f"[skip] partial archive already exists: {partial_path}")
-                else:
-                    merge_parts(part_paths, partial_path)
-
-                print(
-                    f"[warn] created partial archive from {len(selected_parts)} part(s): {partial_path}"
-                )
-                print("[warn] SHA1 verification for the merged archive is skipped for partial downloads")
-
-                if args.extract:
-                    if args.allow_partial_extract:
-                        extract_partial_tgz(partial_path, extract_dir)
-                    else:
-                        print(
-                            "[skip] extraction skipped for partial archive. "
-                            "Re-run with --allow-partial-extract if you want a best-effort unpack."
-                        )
+        if archive_path.exists() and not args.force_remerge:
+            print(f"[skip] merged archive already exists: {archive_path}")
         else:
-            if archive_path.exists() and not args.force_remerge:
-                print(f"[skip] merged archive already exists: {archive_path}")
-            else:
-                merge_parts(part_paths, archive_path)
+            merge_parts(part_paths, archive_path)
 
-            if not args.skip_verify:
-                verify_file(archive_path, ARCHIVE_SHA1)
+        if not args.skip_verify:
+            verify_file(archive_path, ARCHIVE_SHA1)
 
-            if args.extract:
-                extract_tgz(archive_path, extract_dir)
-                cleanup_files([*part_paths, archive_path])
+        if args.extract:
+            extract_tgz(archive_path, extract_dir)
+            cleanup_files([*part_paths, archive_path])
 
     print("\nAll done.")
     print("Recommended next step: inspect the extracted directory structure and wire it into your dataset loader.")

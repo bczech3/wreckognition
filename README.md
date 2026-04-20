@@ -148,21 +148,12 @@ python3 scripts/xbd_download_from_config.py \
   --extract
 ```
 
-For a quick smoke test:
-
-```bash
-python3 scripts/xbd_download_from_config.py \
-  --config configs/xbd_links.example.json \
-  --dest ./data/raw \
-  --max-parts 1
-```
-
 Useful flags:
 
 - `--skip-merge`
 - `--skip-verify`
 - `--force-remerge`
-- `--max-parts 1`
+- `--jobs 6`
 
 ## Goals
 
