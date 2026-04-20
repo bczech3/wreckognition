@@ -159,7 +159,6 @@ python3 scripts/xbd_download_from_config.py \
 
 Useful flags:
 
-- `--download-geotransforms`
 - `--skip-merge`
 - `--skip-verify`
 - `--force-remerge`
