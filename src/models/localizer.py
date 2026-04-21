@@ -1,6 +1,5 @@
 import torch
 import torch.nn as nn
-import segmentation_models_pytorch as smp
 from src.models.backbones.swin import SwinEncoder
 
 
@@ -57,17 +56,3 @@ class LocalizerSwin(nn.Module):
         return self.head(self.final_upsample(x))
 
 
-class LocalizerUNet(nn.Module):
-    """ResNet-34 U-Net baseline for binary building segmentation."""
-
-    def __init__(self, pretrained=True):
-        super().__init__()
-        self.model = smp.Unet(
-            encoder_name="resnet34",
-            in_channels=3,
-            classes=1,
-            encoder_weights="imagenet" if pretrained else None,
-        )
-
-    def forward(self, x):
-        return self.model(x)

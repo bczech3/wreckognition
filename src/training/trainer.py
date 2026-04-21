@@ -9,17 +9,20 @@ from torch.cuda.amp import GradScaler, autocast
 from tqdm import tqdm
 
 from src.datasets.xview_two_stage import XView2LocalizationDataset, XView2DamageDataset
-from src.models.localizer import LocalizerSwin, LocalizerUNet
+from src.models.localizer import LocalizerSwin
+from src.models.localizer_vdurnov import VdurnovLocalizer
 from src.models.damage_classifier import DamageSwin, DamageUNet
+from src.models.swin_unet import SwinUnet
 from src.training.losses import get_loss
 from src.utils.metrics import localization_f1, damage_f1_per_class, xview2_score
 
 
 MODEL_REGISTRY = {
     "localizer_swin": LocalizerSwin,
-    "localizer_unet": LocalizerUNet,
+    "localizer_vdurnov": VdurnovLocalizer,
     "damage_swin": DamageSwin,
     "damage_unet": DamageUNet,
+    "swin_unet_onestage": SwinUnet,
 }
 
 
@@ -63,6 +66,8 @@ class Trainer:
         kwargs = {"pretrained": pretrained}
         if "swin" in model_name:
             kwargs["img_size"] = self.config.get("crop_size", 512)
+        elif model_name == "localizer_vdurnov":
+            pass  # VdurnovLocalizer only takes pretrained
         return MODEL_REGISTRY[model_name](**kwargs)
 
     def _build_dataloaders(self):
@@ -127,6 +132,7 @@ class Trainer:
                 print(f"  New best: {val_metric:.4f}")
 
         print(f"Training complete. Best metric: {self.best_metric:.4f}")
+        return self.best_metric
 
     def _train_epoch(self, epoch, total_epochs):
         self.model.train()

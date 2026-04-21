@@ -7,16 +7,19 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 
 from src.datasets.xview_two_stage import XView2DamageDataset, get_transforms
-from src.models.localizer import LocalizerSwin, LocalizerUNet
+from src.models.localizer import LocalizerSwin
+from src.models.localizer_vdurnov import VdurnovLocalizer
 from src.models.damage_classifier import DamageSwin, DamageUNet
+from src.models.swin_unet import SwinUnet
 from src.utils.metrics import xview2_score
 
 
 MODEL_REGISTRY = {
     "localizer_swin": LocalizerSwin,
-    "localizer_unet": LocalizerUNet,
+    "localizer_vdurnov": VdurnovLocalizer,
     "damage_swin": DamageSwin,
     "damage_unet": DamageUNet,
+    "swin_unet_onestage": SwinUnet,
 }
 
 
