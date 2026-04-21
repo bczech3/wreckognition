@@ -18,16 +18,9 @@ Here are the steps to obtain organized data:
     mkdir geotiffs
 5. Extract contents of folder into geotiffs folder:
     tar -xvzf xview2_geotiff.tgz -C geotiffs
-
-Training data:
-1. Combine training data by moving Tier1 and Tier3 images and targets (masks) into a single directory (train)
+6. Combine training data by moving Tier1 and Tier3 images and targets (masks) into a single directory (train)
     mkdir -p train/images train/masks
     mv tier1/images/* train/images/
     mv tier3/images/* train/images/
     mv tier1/targets/* train/masks/
     mv tier3/targets/* train/masks/
-2. Create tarball for transfer on local machine
-    tar -cvf train.tar /d/xView2/train
-3. Send the tarball on local machine, unpack on cluster (from data folder)
-    scp train.tar dsmith728@login-ice.pace.gatech.edu:~/scratch/wreckognition/data/
-    tar -xvf train.tar

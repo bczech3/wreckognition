@@ -1,5 +1,6 @@
 import torch
 import torch.nn as nn
+import segmentation_models_pytorch as smp
 import torch.nn.functional as F
 import timm
 
@@ -23,34 +24,37 @@ class UpBlock(nn.Module):
         x = torch.cat([x, skip], dim=1)
         return self.conv(x)
 
-class SwinUnet(nn.Module):
-    def __init__(self, in_chans=6, num_classes=5):
+
+# localization
+# input: (B, 3, 512, 512)
+# output: (B, 1, 512, 512)
+# loss: BCEWithLogitsLoss (pixel-wise accuracy) and/or dice loss (good for small scale buildings)
+
+# Localizer Swin
+class LocalizerSwin(nn.Module):
+    def __init__(self, in_chans=3, num_classes=1, window_size=8, img_size=512, pretrained=True):
         super().__init__()
         
         # Swin Encoder
-        # (B, 512, 512, 6) -> 4 maps at 1/4, 1/8, 1/16, 1/32 (128x128, 64x64, 32x32, and 16x16 feature maps)
+        # 3 channels for stage 1, 6 channels for stage 2
         self.encoder = timm.create_model(
             'swin_tiny_patch4_window7_224',
             features_only=True,
-            img_size=512,
+            img_size=img_size, #512
             in_chans=in_chans,
-            patch_size=4,
-            window_size=8, # Changed to 8 since its compatible with 128x128 windows
+            window_size=window_size,
             out_indices=(0, 1, 2, 3), # (1/4, 1/8, 1/16, 1/32)
-            pretrained=False
+            pretrained=True if in_chans == 3 else False # Use pre-trained for localization!
         )
         
-        encoder_channels = self.encoder.feature_info.channels()
+        #residual connections
+        ch = self.encoder.feature_info.channels()
 
         # Decoder 
-        # Channels depend on the embed_dim of Swin (96, 192, 384, 768)
-        # self.up1 = UpBlock(768, 384, 384) #(B, 768, 16, 16) -> (B, 384, 32, 32)
-        # self.up2 = UpBlock(384, 192, 192) #(B, 384, 32, 32) -> (B, 192, 64, 64)
-        # self.up3 = UpBlock(192, 96, 96) #(B, 192, 64, 64) -> (B, 96, 128, 128)
-        
-        self.up1 = UpBlock(encoder_channels[3], encoder_channels[2], 384)
-        self.up2 = UpBlock(384, encoder_channels[1], 192)
-        self.up3 = UpBlock(192, encoder_channels[0], 96)
+        # Channels depend on the embed_dim of Swin (96, 192, 384, 768)        
+        self.up1 = UpBlock(ch[3], ch[2], 384) #(B, 768, 16, 16) -> (B, 384, 32, 32)
+        self.up2 = UpBlock(384, ch[1], 192) #(B, 384, 32, 32) -> (B, 192, 64, 64)
+        self.up3 = UpBlock(192, ch[0], 96) #(B, 192, 64, 64) -> (B, 96, 128, 128)
         
         # Final Projection
         # Upsample 4x to get back to original resolution (since Swin starts at 4x downsample)
@@ -80,3 +84,19 @@ class SwinUnet(nn.Module):
         
         x = self.final_upsample(x) #1/4 -> 1/1
         return self.final_conv(x) #(B, num_classes, 512, 512)
+    
+class LocalizerUNet(nn.Module):
+    """ResNet-34 U-Net baseline for binary building segmentation."""
+
+    def __init__(self, pretrained=True):
+        super().__init__()
+        self.model = smp.Unet(
+            encoder_name="resnet34",
+            in_channels=3,
+            classes=1,
+            encoder_weights="imagenet" if pretrained else None,
+        )
+
+    def forward(self, x):
+        return self.model(x)
+    

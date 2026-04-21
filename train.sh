@@ -1,7 +1,7 @@
 #!/bin/bash
-#SBATCH --job-name=swin_unet
-#SBATCH --output=logs/train_%j.out
-#SBATCH --error=logs/train_%j.err
+#SBATCH --job-name=xview2_train
+#SBATCH --output=logs/train/%j_%x.out
+#SBATCH --error=logs/train/%j_%x.err
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
@@ -18,15 +18,17 @@ export PROJ_PATH="/storage/ice1/7/8/dsmith728/wreckognition"
 # set PYTHONPATH to the project root
 export PYTHONPATH=$PROJ_PATH
 
+# pass config file as argument to script
+CONFIG_PATH=$1
+
 # Create necessary directories
 mkdir -p $PROJ_PATH/logs
-mkdir -p $PROJ_PATH/outputs/swin_unet
 
-
-echo "Starting Swin-Unet Training at $(date)"
+echo "Starting Training with config: $CONFIG_PATH"
 
 #run training
 $PROJ_PATH/wreckognition_env/bin/python -u $PROJ_PATH/train.py \
-    --config_file $PROJ_PATH/configs/config.yaml
+    --config_file $CONFIG_PATH
+    # --config_file $PROJ_PATH/configs/config.yaml
 
 echo "Job Finished at $(date)"

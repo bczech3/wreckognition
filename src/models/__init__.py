@@ -1,2 +1,3 @@
 """Model definitions for CNN and transformer baselines."""
-from .swin_unet import SwinUnet
+from .localizer import LocalizerSwin, LocalizerUNet
+from .damage_classifier import DamageSwin, DamageUNet

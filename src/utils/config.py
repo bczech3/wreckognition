@@ -4,3 +4,9 @@ class Config:
             if isinstance(value, dict):
                 value = Config(value)
             setattr(self, key, value)
+            
+    def __repr__(self):
+        return f"Config({self.__dict__})"
+    
+    def items(self):
+        return self.__dict__.items()
