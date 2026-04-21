@@ -1,0 +1,32 @@
+name: wreckognition_env 
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.12
+  - pytorch     # May need to remove pytorch, torchvision, and pytorch-cuda to allow nightly installer for newer hardware
+  - torchvision 
+  - pytorch-cuda=12.1   
+  - pandas
+  - numpy>=1.21,<2.0 #compatibility
+  - pyyaml
+  - matplotlib
+  - jupyter
+  - opencv #cv2
+  - segmentation-models-pytorch
+  - joblib
+  - tqdm
+  - pillow 
+  - scikit-learn
+  - shapely
+  - ipykernel
+  - ipywidgets
+  - pip
+  - pip:
+    - numpy<2.0
+    - albumentations>=1.4.1 
+    - timm
+    - setuptools 
+    - scikit-image

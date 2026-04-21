@@ -144,6 +144,12 @@ ENV/
 env.bak/
 venv.bak/
 
+#Data
+data/*
+!data/README.md
+**/*.tif
+**/*.png
+
 # Spyder project settings
 .spyderproject
 .spyproject
