@@ -1,0 +1,30 @@
+name: wreckognition
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pytorch
+  - torchvision
+  - pytorch-cuda=12.1
+  - numpy
+  - pandas
+  - pyyaml
+  - matplotlib
+  - opencv
+  - scikit-learn
+  - scikit-image
+  - shapely
+  - joblib
+  - tqdm
+  - pillow
+  - jupyter
+  - ipykernel
+  - ipywidgets
+  - pip
+  - pip:
+    - timm
+    - albumentations
+    - python-dotenv
+    - segmentation-models-pytorch

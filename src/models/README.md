@@ -1,3 +1,8 @@
 # Models
 
-Place baseline CNNs, Swin-based models, and hybrid architectures here.
+Place model architectures here
+
+Current architectures:
+1. Swin-Unet:
+    - Swin Transformer Encoder
+    - CNN Decoder
