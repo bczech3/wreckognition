@@ -1,69 +1,61 @@
 import os
 import json
+import argparse
 import pandas as pd
 from sklearn.model_selection import KFold
 
-def generate_detailed_folds(label_dirs, out_csv='folds.csv', num_folds=5):
-    data = []
-    
+
+def generate_folds(label_dirs, out_csv="folds.csv", num_folds=5):
     if isinstance(label_dirs, str):
         label_dirs = [label_dirs]
 
+    data = []
     for label_dir in label_dirs:
-        print(f"Scanning directory: {label_dir}")
         if not os.path.exists(label_dir):
-            print(f"Warning: Path {label_dir} not found. Skipping...")
+            print(f"Warning: {label_dir} not found, skipping")
             continue
-            
-        json_files = [f for f in os.listdir(label_dir) if f.endswith('_post_disaster.json')]
-        print(f"Found {len(json_files)} files in {label_dir}")
-    
+
+        json_files = [f for f in os.listdir(label_dir) if f.endswith("_post_disaster.json")]
+        print(f"Found {len(json_files)} post-disaster labels in {label_dir}")
+
         for f in json_files:
-            id_name = f.replace('_post_disaster.json', '')
-            # We store the full path to the label to read it
+            tile_id = f.replace("_post_disaster.json", "")
             full_path = os.path.join(label_dir, f)
-            
-            with open(full_path, 'r') as j:
+
+            with open(full_path, "r") as j:
                 content = json.load(j)
-            
-            subtypes = [feat['properties'].get('subtype', 'no-damage') 
-                        for feat in content['features']['xy']]
-            
+
+            subtypes = [feat["properties"].get("subtype", "no-damage")
+                        for feat in content["features"]["xy"]]
+
             data.append({
-                'id': id_name,
-                'nondamage': 'no-damage' in subtypes or 'un-classified' in subtypes,
-                'minor': 'minor-damage' in subtypes,
-                'major': 'major-damage' in subtypes,
-                'destroyed': 'destroyed' in subtypes,
-                'empty': len(subtypes) == 0
+                "id": tile_id,
+                "nondamage": "no-damage" in subtypes or "un-classified" in subtypes,
+                "minor": "minor-damage" in subtypes,
+                "major": "major-damage" in subtypes,
+                "destroyed": "destroyed" in subtypes,
+                "empty": len(subtypes) == 0,
             })
 
-    # ensure there are more data points than number of folds for cross validation
     if len(data) < num_folds:
-        print(f"Error: Only found {len(data)} total samples. Cannot create {num_folds} folds.")
+        print(f"Error: only {len(data)} samples, need at least {num_folds}")
         return
 
     df = pd.DataFrame(data)
-    
-    # shuffle and split
     kf = KFold(n_splits=num_folds, shuffle=True, random_state=42)
-    df['fold'] = -1
-    for fold_idx, (train_idx, val_idx) in enumerate(kf.split(df)):
-        df.loc[val_idx, 'fold'] = fold_idx
-        
+    df["fold"] = -1
+    for fold_idx, (_, val_idx) in enumerate(kf.split(df)):
+        df.loc[val_idx, "fold"] = fold_idx
+
     df.to_csv(out_csv, index=False)
-    print(f"Successfully saved {len(df)} IDs to {out_csv}")
+    print(f"Saved {len(df)} IDs with {num_folds} folds to {out_csv}")
 
-# Paths to label directories
-training_paths = [
-    "D:/geotiffs/tier1/labels",
-    "D:/geotiffs/tier3/labels"
-]
 
-generate_detailed_folds(training_paths)
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Generate stratified folds for xBD data")
+    parser.add_argument("--data-dir", nargs="+", required=True, help="Label directories")
+    parser.add_argument("--output", default="folds.csv", help="Output CSV path")
+    parser.add_argument("--num-folds", type=int, default=5)
+    args = parser.parse_args()
 
-# Run this for primary data folder (tier1)
-# generate_detailed_folds("D:/test/labels")
-# generate_detailed_folds('D:/geotiffs/tier1/labels')
-# generate_detailed_folds('D:/geotiffs/tier3/labels') #tier3
-# generate_detailed_folds('D:/geotiffs/hold/labels') #hold
+    generate_folds(args.data_dir, args.output, args.num_folds)

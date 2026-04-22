@@ -17,17 +17,15 @@ def localization_f1(pred_mask, gt_mask, threshold=0.5):
 
 
 def damage_f1_per_class(pred, gt, building_mask=None, num_classes=5):
-    if pred.dim() == 4:
-        pred = pred.argmax(dim=1)
-    if gt.dim() == 4:
-        gt = gt.argmax(dim=1)
+    if pred.dim() > 2:
+        pred = torch.argmax(pred, dim=1) if pred.shape[1] > 1 else pred.squeeze(1)
 
     results = {}
     class_names = ["no-damage", "minor", "major", "destroyed"]
 
     for cls_idx in range(1, num_classes):
-        cls_pred = (pred == cls_idx) #(8, 512, 512)
-        cls_gt = (gt == cls_idx) #(8, 512, 512)
+        cls_pred = (pred == cls_idx)
+        cls_gt = (gt == cls_idx)
 
         if building_mask is not None:
             mask = building_mask.bool()

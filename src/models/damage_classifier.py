@@ -1,62 +1,41 @@
-import torch
 import torch.nn as nn
 import segmentation_models_pytorch as smp
-import torch.nn.functional as F
-import timm
+from src.models.backbones.swin import SwinEncoder
 from src.models.localizer import UpBlock
 
-# Damage Assessment Swin
-# input: (B, 6, 512, 512)  Concatenated Pre + Post images
-# output: (B, 5, 512, 512)  [bg, no-damage, minor, major, destroyed]
-class DamageSwin(nn.Module):
-    def __init__(self, in_chans=6, num_classes=5, window_size=8, img_size=512, pretrained=True):
-        super().__init__()
-        
-        # Swin Encoder
-        # Note: pretrained=False because ImageNet weights don't exist for 6-channel inputs
-        self.encoder = timm.create_model(
-            'swin_tiny_patch4_window7_224',
-            features_only=True,
-            img_size=img_size, #512
-            in_chans=in_chans,
-            window_size=window_size,
-            out_indices=(0, 1, 2, 3),
-            pretrained=False 
-        )
-        
-        ch = self.encoder.feature_info.channels()
 
-        # Decoder 
-        self.up1 = UpBlock(ch[3], ch[2], 384)
-        self.up2 = UpBlock(384, ch[1], 192)
-        self.up3 = UpBlock(192, ch[0], 96)
-        
-        # Final Projection
-        self.final_upsample = nn.ConvTranspose2d(96, 64, kernel_size=4, stride=4)
-        # num_classes=5 for damage levels
-        self.final_conv = nn.Conv2d(64, num_classes, kernel_size=1)
+class DamageSwin(nn.Module):
+    """Swin-Tiny encoder + U-Net decoder for 5-class damage segmentation.
+
+    Input is pre+post images concatenated channel-wise [B, 6, H, W].
+    Output classes: 0=bg, 1=no-damage, 2=minor, 3=major, 4=destroyed.
+    """
+
+    def __init__(self, pretrained=True, img_size=512):
+        super().__init__()
+        # Pretrained 3ch weights are inflated to 6ch in SwinEncoder to preserve ImageNet features
+        self.encoder = SwinEncoder(in_chans=6, img_size=img_size, pretrained=pretrained)
+        ch = self.encoder.feature_channels  # [96, 192, 384, 768]
+
+        self.up1 = UpBlock(ch[3], ch[2], ch[2])
+        self.up2 = UpBlock(ch[2], ch[1], ch[1])
+        self.up3 = UpBlock(ch[1], ch[0], ch[0])
+
+        self.final_upsample = nn.Sequential(
+            nn.ConvTranspose2d(ch[0], 64, kernel_size=4, stride=4),
+            nn.BatchNorm2d(64),
+            nn.ReLU(inplace=True),
+        )
+        self.head = nn.Conv2d(64, 5, kernel_size=1)
 
     def forward(self, x):
-        # x: (B, 6, 512, 512)
-        features = self.encoder(x)
-
-        processed_features = []
-        expected_channels = self.encoder.feature_info.channels()
-        
-        for i, f in enumerate(features):
-            if len(f.shape) == 4 and f.shape[-1] == expected_channels[i]:
-                f = f.permute(0, 3, 1, 2).contiguous()
-            processed_features.append(f)
-        
-        s1, s2, s3, s4 = processed_features 
-        
+        s1, s2, s3, s4 = self.encoder(x)
         x = self.up1(s4, s3)
         x = self.up2(x, s2)
         x = self.up3(x, s1)
-        
-        x = self.final_upsample(x)
-        return self.final_conv(x) # Returns raw logits for CrossEntropyLoss
-    
+        return self.head(self.final_upsample(x))
+
+
 class DamageUNet(nn.Module):
     """ResNet-34 U-Net baseline for 5-class damage segmentation."""
 

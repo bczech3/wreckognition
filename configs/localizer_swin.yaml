@@ -1,13 +1,13 @@
 stage: 1
 model: localizer_swin
 pretrained: true
-data_dir: /storage/ice1/7/8/dsmith728/wreckognition/data/train
+data_dir: /path/to/train
 folds_csv: folds.csv
 fold: 0
 crop_size: 512
 batch_size: 8
 num_workers: 4
-epochs: 2
+epochs: 50
 checkpoint_dir: outputs/localizer_swin
 
 optimizer:
@@ -16,5 +16,4 @@ optimizer:
   min_lr: 0.0000001
 
 loss:
-  name: dice  #bce, dice, focal, combined
-  pos_weight: 10 #53.51
+  name: bce

@@ -10,10 +10,6 @@ class DiceLoss(nn.Module):
         self.ignore_index = ignore_index
 
     def forward(self, logits, targets):
-        
-        if logits.shape[1] == 1 and targets.dim() == 3:
-            targets = targets.unsqueeze(1)
-        
         if logits.shape[1] == 1:
             probs = torch.sigmoid(logits).squeeze(1)
             targets_float = targets.float()
@@ -77,8 +73,7 @@ class CombinedLoss(nn.Module):
 
 def get_loss(name, **kwargs):
     losses = {
-        "bce": lambda: nn.BCEWithLogitsLoss(
-            pos_weight=torch.tensor(kwargs["pos_weight"], dtype=torch.float32) if "pos_weight" in kwargs else None),
+        "bce": lambda: nn.BCEWithLogitsLoss(),
         "ce": lambda: nn.CrossEntropyLoss(
             weight=torch.tensor(kwargs["class_weights"], dtype=torch.float32) if "class_weights" in kwargs else None,
             ignore_index=kwargs.get("ignore_index", -100),
