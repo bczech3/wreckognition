@@ -1,8 +1,7 @@
 # Architecture copied verbatim from the xView2 2019 1st-place solution by Vladmir Durnov.
 # Source: https://github.com/vdurnov/xview2_1st_place_solution (MIT License)
 # Only Res34_Unet_Loc is used — ResNet-34 encoder + lightweight custom U-Net decoder.
-# We train this from ImageNet weights on our data; original competition weights are inaccessible (S3 403).
-
+# We train this from ImageNet weights on our data; original competition weights are inaccessible
 import numpy as np
 import torch
 from torch import nn

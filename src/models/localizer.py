@@ -6,7 +6,6 @@ from src.models.backbones.swin import SwinEncoder
 class UpBlock(nn.Module):
     def __init__(self, in_ch, skip_ch, out_ch):
         super().__init__()
-        # bug fix: in_ch // 2 must be integer division. float crashes ConvTranspose2d
         self.upsample = nn.ConvTranspose2d(in_ch, in_ch // 2, kernel_size=2, stride=2)
         self.conv = nn.Sequential(
             nn.Conv2d(in_ch // 2 + skip_ch, out_ch, kernel_size=3, padding=1),
@@ -39,7 +38,6 @@ class LocalizerSwin(nn.Module):
         self.up2 = UpBlock(ch[2], ch[1], ch[1])
         self.up3 = UpBlock(ch[1], ch[0], ch[0])
 
-        # Swin patch embed downsamples 4x before attention, so one 4x upsample recovers full resolution
         self.final_upsample = nn.Sequential(
             nn.ConvTranspose2d(ch[0], 64, kernel_size=4, stride=4),
             nn.BatchNorm2d(64),

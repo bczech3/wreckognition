@@ -1,10 +1,6 @@
 # One-stage Swin-UNet for xView2 damage classification.
-# Architecture originally authored by Dan Smith on the `swin_unet` branch.
-# Ported here with two changes:
 #   1. Encoder swapped to our SwinEncoder (backbones/swin.py) so we inherit
 #      the ImageNet-pretrained loading + 3→6 channel stem inflation.
-#   2. Bug fix: `in_ch / 2` (float) → `in_ch // 2` (integer). The original
-#      would crash ConvTranspose2d at runtime because it expects int channels.
 # Architecture (decoder, skip connections, head) is otherwise preserved verbatim.
 
 import torch
@@ -52,7 +48,6 @@ class SwinUnet(nn.Module):
         self.up2 = UpBlock(ch[2], ch[1], ch[1])  # 1/16 → 1/8
         self.up3 = UpBlock(ch[1], ch[0], ch[0])  # 1/8 → 1/4
 
-        # Swin patch-embed downsamples 4×, so one 4× upsample recovers full resolution.
         self.final_upsample = nn.ConvTranspose2d(ch[0], 64, kernel_size=4, stride=4)
         self.final_conv = nn.Conv2d(64, num_classes, kernel_size=1)
 

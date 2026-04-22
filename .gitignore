@@ -215,3 +215,6 @@ __marimo__/
 
 # Project outputs (checkpoints, logs, smoke-test artifacts)
 outputs/
+
+# Generated fold splits (regenerate with src/utils/gen_folds.py)
+folds.csv
