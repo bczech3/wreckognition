@@ -10,13 +10,6 @@ import albumentations as A
 from albumentations.pytorch import ToTensorV2
 
 
-def extract_event(filename):
-    base = os.path.basename(filename)
-    base = re.sub(r"_(pre|post)_disaster.*$", "", base)
-    base = re.sub(r"_\d+$", "", base)
-    return base
-
-
 def get_transforms(phase, crop_size=512):
     if phase == "train":
         return A.Compose([
@@ -72,7 +65,7 @@ class XView2LocalizationDataset(Dataset):
     """
 
     def __init__(self, data_dir, phase="train", crop_size=512,
-                 folds_csv=None, fold=0, events=None, max_samples=None):
+                 folds_csv=None, fold=0, max_samples=None):
         self.transforms = get_transforms(phase, crop_size)
         images_dir = os.path.join(data_dir, "images")
         masks_dir = os.path.join(data_dir, "masks")
@@ -83,10 +76,8 @@ class XView2LocalizationDataset(Dataset):
         valid_ids = None
         if folds_csv is not None and os.path.exists(folds_csv):
             df = pd.read_csv(folds_csv, dtype={"id": str})
-            if phase == "train":
-                valid_ids = set(df[df["fold"] != fold]["id"].tolist())
-            else:
-                valid_ids = set(df[df["fold"] == fold]["id"].tolist())
+            rows_filter = df["fold"] != fold if phase == "train" else df["fold"] == fold
+            valid_ids = set(df[rows_filter]["id"].tolist())
 
         for mask_path in pre_masks:
             fname_base = os.path.basename(mask_path).replace("_mask.png", "")
@@ -96,13 +87,8 @@ class XView2LocalizationDataset(Dataset):
             if not os.path.exists(img_path):
                 continue
 
-            if events is not None:
-                event = extract_event(fname)
-                if event not in events:
-                    continue
-
             if valid_ids is not None:
-                tile_id = re.sub(r"_(pre|post)_disaster\.png$", "", fname)
+                tile_id = re.sub(r"_(pre|post)_disaster.*$", "", img_path)
                 if tile_id not in valid_ids:
                     continue
 
@@ -135,8 +121,8 @@ class XView2DamageDataset(Dataset):
     """
 
     def __init__(self, data_dir, phase="train", crop_size=512,
-                 folds_csv=None, fold=0, events=None,
-                 skip_empty=True, max_samples=None):
+                 folds_csv=None, fold=0, skip_empty=True,
+                 max_samples=None):
         self.phase = phase
         self.spatial, self.pixel, self.normalize = get_damage_transforms(phase, crop_size)
         images_dir = os.path.join(data_dir, "images")
@@ -145,10 +131,8 @@ class XView2DamageDataset(Dataset):
         valid_ids = None
         if folds_csv is not None and os.path.exists(folds_csv):
             df = pd.read_csv(folds_csv, dtype={"id": str})
-            if phase == "train":
-                valid_ids = set(df[df["fold"] != fold]["id"].tolist())
-            else:
-                valid_ids = set(df[df["fold"] == fold]["id"].tolist())
+            rows_filter = df["fold"] != fold if phase == "train" else df["fold"] == fold
+            valid_ids = set(df[rows_filter]["id"].tolist())
 
         post_masks = sorted(glob.glob(os.path.join(masks_dir, "*_post_disaster_mask.png")))
         self.samples = []
@@ -164,11 +148,6 @@ class XView2DamageDataset(Dataset):
 
             if not (os.path.exists(pre_img) and os.path.exists(post_img)):
                 continue
-
-            if events is not None:
-                event = extract_event(mask_path)
-                if event not in events:
-                    continue
 
             if valid_ids is not None and base not in valid_ids:
                 continue
