@@ -134,6 +134,26 @@ If you add a dependency file later, the intended installation flow is:
 pip install -r requirements.txt
 ```
 
+### Colab Bootstrap
+
+There is also a Colab helper at [scripts/setup_colab.py](scripts/setup_colab.py). Run it from a notebook with `%run` so the environment variables persist in the active kernel:
+
+```python
+%run scripts/setup_colab.py \
+  --repo your-org/your-repo \
+  --project-subdir wreckognition \
+  --tier3-drive-path "MyDrive/path/to/tier3"
+```
+
+What it does:
+
+- installs `gh` if needed
+- clones the repo with `gh repo clone`
+- installs project dependencies in a Colab-safe way
+- mounts Google Drive
+- writes `local.env`
+- sets `TIER3_DIR`, `TRAIN_DIR`, and `HOLD_DIR`
+
 ## Data Download
 
 Use the config-driven downloader in [scripts/xbd_download_from_config.py](scripts/xbd_download_from_config.py).
