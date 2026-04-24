@@ -277,11 +277,10 @@ def merge_parts(parts: Iterable[Path], output_path: Path) -> None:
     print(f"[done] merged archive created: {output_path}")
 
 
-def cleanup_files(paths: Iterable[Path]) -> None:
-    for path in paths:
-        if path.exists():
-            path.unlink()
-            print(f"[cleanup] removed {path}")
+def cleanup_files(archive_path: Path, parts_dir: Path) -> None:
+    shutil.rmtree(parts_dir)
+    archive_path.unlink(missing_ok=True)
+    print(f"[cleanup] artifacts removed")
 
 
 def is_within_directory(parent: Path, child: Path) -> bool:
@@ -462,7 +461,7 @@ def main() -> int:
 
         if args.extract:
             extract_tgz(archive_path, extract_dir)
-            cleanup_files([*part_paths, archive_path])
+            cleanup_files(archive_path, parts_dir)
 
     print("\nAll done.")
     print("Recommended next step: inspect the extracted directory structure and wire it into your dataset loader.")
