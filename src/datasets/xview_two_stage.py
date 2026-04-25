@@ -88,7 +88,7 @@ class XView2LocalizationDataset(Dataset):
                 continue
 
             if valid_ids is not None:
-                tile_id = re.sub(r"_(pre|post)_disaster.*$", "", img_path)
+                tile_id = re.sub(r"_(pre|post)_disaster.*$", "", os.path.basename(img_path))
                 if tile_id not in valid_ids:
                     continue
 
