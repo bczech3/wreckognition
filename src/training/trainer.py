@@ -117,7 +117,6 @@ class Trainer:
     def train(self):
         epochs = self.config.epochs
         print(f"Training on {self.device} | stage={self.stage} | model={self.config.model} | epoch={epochs}")
-        print('New changes included')
         
         suffix = "localizer" if self.stage == 1 else "damage_classifier"
         
@@ -143,14 +142,13 @@ class Trainer:
         print(f"Training complete. Best metric: {self.best_metric:.4f}")
         
     def _train_epoch(self, epoch, total_epochs):
-        initial_weights = [p.clone() for p in self.model.parameters()]
         self.model.train()
         total_loss = 0.0
         pbar = tqdm(self.train_loader, desc=f"Epoch {epoch+1}/{total_epochs}")
 
         for images, masks in pbar:
             images = images.to(self.device)
-            masks = masks.to(self.device)
+            masks = masks.to(self.device).float()
 
             self.optimizer.zero_grad()
 
@@ -166,10 +164,6 @@ class Trainer:
                 loss = self._compute_loss(outputs, masks)
                 loss.backward()
                 self.optimizer.step()
-
-            final_weights = [p.clone() for p in self.model.parameters()]
-            weight_diff = sum((initial - final).abs().sum().item() for initial, final in zip(initial_weights, final_weights))
-            print(f"Total weight change: {weight_diff}")
             
             total_loss += loss.item()
             pbar.set_postfix(loss=f"{loss.item():.4f}")
@@ -186,19 +180,20 @@ class Trainer:
 
         for images, masks in self.val_loader:
             images = images.to(self.device)
-            masks = masks.to(self.device)
-            
+            masks = masks.to(self.device).float()
+            print('val images.shape: {images.shape}') #should be [B, 1, 512, 512]
+            print(f'val masks.shape: {masks.shape}') #should be [B, 1, 512, 512]
             outputs = self.model(images)
             loss = self._compute_loss(outputs, masks)
             total_loss += loss.item()
 
             if self.stage == 1:
-                preds = (outputs.squeeze(1).sigmoid() > 0.5).float()
+                # preds = (outputs.sigmoid() > 0.5).float()
                 
-                print(f"Max prediction value: {outputs.sigmoid().max().item()}")
-                print(f"Number of pixels > 0.5: {(outputs.sigmoid() > 0.5).sum().item()}")
+                # print(f"Max prediction value: {outputs.sigmoid().max().item()}")
+                # print(f"Number of pixels > 0.5: {(outputs.sigmoid() > 0.5).sum().item()}")
                 
-                m = localization_f1(preds, masks.squeeze(1))
+                m = localization_f1(outputs, masks) #localization_f1(preds, masks.squeeze(1))
                 all_tp += m["tp"]
                 all_fp += m["fp"]
                 all_fn += m["fn"]
@@ -229,8 +224,6 @@ class Trainer:
             return avg_loss, 0.0
         
     def _compute_loss(self, outputs, masks): #outputs: [B, 1, H, W], masks: [B, 1, H, W]
-        print(f'compute_loss outputs.shape: {outputs.shape}')
-        print(f'compute_loss masks.shape: {masks.shape}')
         if self.stage == 1:      
             return self.criterion(outputs, masks.float()) #[B, 1, H, W] for both
         else:

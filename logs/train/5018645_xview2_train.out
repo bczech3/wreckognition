@@ -1,0 +1,78 @@
+---------------------------------------
+Begin Slurm Prolog: Apr-19-2026 21:31:03
+Job ID:    5018645
+User ID:   dsmith728
+Account:   isye
+Job name:  xview2_train
+Partition: coc-gpu
+QOS:       coc-ice
+---------------------------------------
+Starting Training with config: configs/damage_swin.yaml
+DamageDataset (train): 4517 samples
+DamageDataset (val): 1834 samples
+Training on cuda | stage=2 | model=damage_swin | epoch=50
+Epoch 1/50 | train_loss=1.2968 | val_loss=0.9152 | val_metric=0.0000 | lr=5.99e-05
+  New best: 0.0000
+Epoch 2/50 | train_loss=1.2452 | val_loss=0.9500 | val_metric=0.0000 | lr=5.98e-05
+Epoch 3/50 | train_loss=1.2478 | val_loss=1.0073 | val_metric=0.0000 | lr=5.95e-05
+Epoch 4/50 | train_loss=1.2431 | val_loss=0.9462 | val_metric=0.0000 | lr=5.91e-05
+Epoch 5/50 | train_loss=1.2452 | val_loss=0.9171 | val_metric=0.0000 | lr=5.85e-05
+Epoch 6/50 | train_loss=1.2361 | val_loss=0.9470 | val_metric=0.0000 | lr=5.79e-05
+Epoch 7/50 | train_loss=1.2520 | val_loss=0.9377 | val_metric=0.0000 | lr=5.71e-05
+Epoch 8/50 | train_loss=1.2493 | val_loss=0.9466 | val_metric=0.0000 | lr=5.63e-05
+Epoch 9/50 | train_loss=1.2520 | val_loss=0.9209 | val_metric=0.0000 | lr=5.53e-05
+Epoch 10/50 | train_loss=1.2497 | val_loss=0.9207 | val_metric=0.0000 | lr=5.43e-05
+Epoch 11/50 | train_loss=1.2420 | val_loss=0.9355 | val_metric=0.0000 | lr=5.31e-05
+Epoch 12/50 | train_loss=1.2385 | val_loss=1.0000 | val_metric=0.0000 | lr=5.19e-05
+Epoch 13/50 | train_loss=1.2416 | val_loss=0.9359 | val_metric=0.0000 | lr=5.06e-05
+Epoch 14/50 | train_loss=1.2347 | val_loss=0.9395 | val_metric=0.0000 | lr=4.91e-05
+Epoch 15/50 | train_loss=1.2368 | val_loss=0.9582 | val_metric=0.0000 | lr=4.77e-05
+Epoch 16/50 | train_loss=1.2473 | val_loss=0.9304 | val_metric=0.0000 | lr=4.61e-05
+Epoch 17/50 | train_loss=1.2452 | val_loss=0.9276 | val_metric=0.0000 | lr=4.45e-05
+Epoch 18/50 | train_loss=1.2473 | val_loss=0.9149 | val_metric=0.0000 | lr=4.28e-05
+Epoch 19/50 | train_loss=1.2433 | val_loss=0.9451 | val_metric=0.0000 | lr=4.11e-05
+Epoch 20/50 | train_loss=1.2498 | val_loss=0.9173 | val_metric=0.0000 | lr=3.93e-05
+Epoch 21/50 | train_loss=1.2457 | val_loss=0.9245 | val_metric=0.0000 | lr=3.75e-05
+Epoch 22/50 | train_loss=1.2581 | val_loss=0.9438 | val_metric=0.0000 | lr=3.57e-05
+Epoch 23/50 | train_loss=1.2496 | val_loss=0.9272 | val_metric=0.0000 | lr=3.38e-05
+Epoch 24/50 | train_loss=1.2487 | val_loss=0.9303 | val_metric=0.0000 | lr=3.19e-05
+Epoch 25/50 | train_loss=1.2471 | val_loss=0.9270 | val_metric=0.0000 | lr=3.00e-05
+Epoch 26/50 | train_loss=1.2421 | val_loss=0.9178 | val_metric=0.0000 | lr=2.82e-05
+Epoch 27/50 | train_loss=1.2464 | val_loss=0.9273 | val_metric=0.0000 | lr=2.63e-05
+Epoch 28/50 | train_loss=1.2490 | val_loss=0.9287 | val_metric=0.0000 | lr=2.44e-05
+Epoch 29/50 | train_loss=1.2533 | val_loss=0.9334 | val_metric=0.0000 | lr=2.26e-05
+Epoch 30/50 | train_loss=1.2505 | val_loss=0.9344 | val_metric=0.0000 | lr=2.08e-05
+Epoch 31/50 | train_loss=1.2409 | val_loss=0.9247 | val_metric=0.0000 | lr=1.90e-05
+Epoch 32/50 | train_loss=1.2557 | val_loss=0.9383 | val_metric=0.0000 | lr=1.73e-05
+Epoch 33/50 | train_loss=1.2473 | val_loss=0.9295 | val_metric=0.0000 | lr=1.56e-05
+Epoch 34/50 | train_loss=1.2445 | val_loss=0.9288 | val_metric=0.0000 | lr=1.40e-05
+Epoch 35/50 | train_loss=1.2547 | val_loss=0.9350 | val_metric=0.0000 | lr=1.24e-05
+Epoch 36/50 | train_loss=1.2417 | val_loss=0.9279 | val_metric=0.0000 | lr=1.10e-05
+Epoch 37/50 | train_loss=1.2454 | val_loss=0.9320 | val_metric=0.0000 | lr=9.55e-06
+Epoch 38/50 | train_loss=1.2466 | val_loss=0.9290 | val_metric=0.0000 | lr=8.22e-06
+Epoch 39/50 | train_loss=1.2386 | val_loss=0.9318 | val_metric=0.0000 | lr=6.97e-06
+Epoch 40/50 | train_loss=1.2508 | val_loss=0.9323 | val_metric=0.0000 | lr=5.82e-06
+Epoch 41/50 | train_loss=1.2484 | val_loss=0.9342 | val_metric=0.0000 | lr=4.76e-06
+Epoch 42/50 | train_loss=1.2527 | val_loss=0.9343 | val_metric=0.0000 | lr=3.80e-06
+Epoch 43/50 | train_loss=1.2455 | val_loss=0.9315 | val_metric=0.0000 | lr=2.95e-06
+Epoch 44/50 | train_loss=1.2368 | val_loss=0.9301 | val_metric=0.0000 | lr=2.20e-06
+Epoch 45/50 | train_loss=1.2505 | val_loss=0.9308 | val_metric=0.0000 | lr=1.57e-06
+Epoch 46/50 | train_loss=1.2481 | val_loss=0.9313 | val_metric=0.0000 | lr=1.04e-06
+Epoch 47/50 | train_loss=1.2413 | val_loss=0.9309 | val_metric=0.0000 | lr=6.30e-07
+Epoch 48/50 | train_loss=1.2387 | val_loss=0.9305 | val_metric=0.0000 | lr=3.36e-07
+Epoch 49/50 | train_loss=1.2435 | val_loss=0.9305 | val_metric=0.0000 | lr=1.59e-07
+Epoch 50/50 | train_loss=1.2518 | val_loss=0.9305 | val_metric=0.0000 | lr=1.00e-07
+Training complete. Best metric: 0.0000
+Job Finished at Mon Apr 20 09:58:43 EDT 2026
+---------------------------------------
+Begin Slurm Epilog: Apr-20-2026 09:58:43
+Job ID:        5018645
+User ID:       dsmith728
+Account:       isye
+Job name:      xview2_train
+Resources:     cpu=8,gres/gpu:l40s=1,mem=32G,node=1
+Rsrc Used:     cput=4-03:41:28,vmem=0,walltime=12:27:41,mem=33521520K,energy_used=0
+Partition:     coc-gpu
+QOS:           coc-ice
+Nodes:         atl1-1-03-004-21-0
+---------------------------------------

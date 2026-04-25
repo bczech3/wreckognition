@@ -1,0 +1,38 @@
+---------------------------------------
+Begin Slurm Prolog: Apr-22-2026 21:49:46
+Job ID:    5042945
+User ID:   dsmith728
+Account:   isye
+Job name:  xview2_train
+Partition: coc-gpu
+QOS:       coc-ice
+---------------------------------------
+Starting Training with config: configs/localizer_swin.yaml
+LocalizationDataset (train): 7334 samples
+LocalizationDataset (val): 1834 samples
+Training on cuda | stage=1 | model=localizer_swin | epoch=10
+Epoch 1/10 | train_loss=0.5399 | val_loss=0.5441 | val_metric=0.0615 | lr=5.85e-05
+  New best: 0.0615
+Epoch 2/10 | train_loss=0.5431 | val_loss=0.5437 | val_metric=0.0615 | lr=5.43e-05
+Epoch 3/10 | train_loss=0.5474 | val_loss=0.5436 | val_metric=0.0615 | lr=4.77e-05
+Epoch 4/10 | train_loss=0.5392 | val_loss=0.5436 | val_metric=0.0615 | lr=3.93e-05
+Epoch 5/10 | train_loss=0.5346 | val_loss=0.5436 | val_metric=0.0615 | lr=3.01e-05
+Epoch 6/10 | train_loss=0.5418 | val_loss=0.5436 | val_metric=0.0615 | lr=2.08e-05
+Epoch 7/10 | train_loss=0.5396 | val_loss=0.5436 | val_metric=0.0615 | lr=1.24e-05
+Epoch 8/10 | train_loss=0.5328 | val_loss=0.5436 | val_metric=0.0615 | lr=5.82e-06
+Epoch 9/10 | train_loss=0.5293 | val_loss=0.5436 | val_metric=0.0615 | lr=1.57e-06
+Epoch 10/10 | train_loss=0.5377 | val_loss=0.5436 | val_metric=0.0615 | lr=1.00e-07
+Training complete. Best metric: 0.0615
+Job Finished at Thu Apr 23 00:15:17 EDT 2026
+---------------------------------------
+Begin Slurm Epilog: Apr-23-2026 00:15:17
+Job ID:        5042945
+User ID:       dsmith728
+Account:       isye
+Job name:      xview2_train
+Resources:     cpu=8,gres/gpu:v100=1,mem=32G,node=1
+Rsrc Used:     cput=19:24:08,vmem=0,walltime=02:25:31,mem=33521648K,energy_used=0
+Partition:     coc-gpu
+QOS:           coc-ice
+Nodes:         atl1-1-01-002-6-0
+---------------------------------------
