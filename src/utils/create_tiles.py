@@ -23,7 +23,7 @@ def create_tiles(image_dir, mask_dir, output_dir, tile_size=512, ratio_threshold
         img = cv2.imread(img_path)
         
         h, w = mask.shape
-        # Sliding window
+        # Sliding window 
         for y in range(0, h - tile_size + 1, tile_size): # No overlap for standard grid
             for x in range(0, w - tile_size + 1, tile_size):
                 
@@ -47,8 +47,9 @@ def create_tiles(image_dir, mask_dir, output_dir, tile_size=512, ratio_threshold
                     cv2.imwrite(os.path.join(mask_output_dir, crop_name), mask_crop)
 
 # Execution
-create_tiles(
-    image_dir='D:/tier3/tier3/images', 
-    mask_dir='D:/tier3/tier3/masks', 
-    output_dir='D:/tier3/tier3'
-)
+if __name__ == "__main__":
+    create_tiles(
+        image_dir='D:/tier3/tier3/images', 
+        mask_dir='D:/tier3/tier3/masks', 
+        output_dir='D:/tier3/tier3'
+    )
