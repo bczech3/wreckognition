@@ -34,6 +34,8 @@ class SwinEncoder(nn.Module):
                 padding=old_pe.padding,
             )
 
+        self.encoder.patch_embed.proj.register_forward_hook(_ensure_contiguous_backprop)
+
     def _inflate_input_channels(self, in_chans):
         old_conv = self.encoder.patch_embed.proj
         new_conv = nn.Conv2d(
@@ -58,3 +60,9 @@ class SwinEncoder(nn.Module):
     @property
     def feature_channels(self):
         return [96, 192, 384, 768]
+
+# To avoid the issue described in https://stackoverflow.com/q/66750391
+def _ensure_contiguous_backprop(module, input, output):
+    if output.requires_grad:
+        output.register_hook(lambda grad: grad.contiguous())
+    return output
