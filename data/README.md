@@ -31,3 +31,5 @@ Here are the steps to obtain the 512x512 crops on the Additional Tier3 dataset:
 Run create_masks.py to create masked .png images based on the json labels
 3. Edit directories based on stored location of data locations inside create_tiles.py file. 
 Run create_tiles.py to produce 512x512 crops that meet the 1:10 building-to-background ratio
+
+12,738 files in masks -> 3,100 cropped images/cropped masks.
