@@ -9,7 +9,7 @@ from torch.cuda.amp import GradScaler, autocast
 import albumentations as A
 from tqdm import tqdm
 
-from src.datasets.load_data import XView2LocalizationDataset, XView2DamageDataset
+from src.datasets.load_data import XView2LocalizationDataset, XView2DamageDataset, XView2LocalizationDataset2
 from src.models.localizer import LocalizerSwin, LocalizerUNet
 from src.models.damage_classifier import DamageSwin, DamageUNet
 from src.training.losses import get_loss
@@ -84,10 +84,10 @@ class Trainer:
             max_samples = getattr(cfg, "max_samples", None),
         )
         
-        #localization
+        #localization - Changed LocalizationDataset
         if self.stage == 1:
-            train_ds = XView2LocalizationDataset(phase="train", **ds_kwargs)
-            val_ds = XView2LocalizationDataset(phase="val", **ds_kwargs)
+            train_ds = XView2LocalizationDataset2(phase="train", **ds_kwargs)
+            val_ds = XView2LocalizationDataset2(phase="val", **ds_kwargs)
         else:
             train_ds = XView2DamageDataset(phase="train", **ds_kwargs)
             val_ds = XView2DamageDataset(phase="val", **ds_kwargs)
@@ -153,7 +153,7 @@ class Trainer:
             self.optimizer.zero_grad()
 
             if self.use_amp:
-                with autocast():
+                with autocast(device_type='cuda'):
                     outputs = self.model(images)
                     loss = self._compute_loss(outputs, masks)
                 self.scaler.scale(loss).backward()
@@ -179,10 +179,9 @@ class Trainer:
         damage_accum = {}
 
         for images, masks in self.val_loader:
-            images = images.to(self.device)
-            masks = masks.to(self.device).float()
-            print('val images.shape: {images.shape}') #should be [B, 1, 512, 512]
-            print(f'val masks.shape: {masks.shape}') #should be [B, 1, 512, 512]
+            images = images.to(self.device) 
+            masks = masks.to(self.device).float() #[B, 1, 512, 512]
+            
             outputs = self.model(images)
             loss = self._compute_loss(outputs, masks)
             total_loss += loss.item()
