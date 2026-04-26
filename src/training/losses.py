@@ -10,10 +10,6 @@ class DiceLoss(nn.Module):
         self.ignore_index = ignore_index
 
     def forward(self, logits, targets):
-        
-        if logits.shape[1] == 1 and targets.dim() == 3:
-            targets = targets.unsqueeze(1)
-        
         if logits.shape[1] == 1:
             probs = torch.sigmoid(logits).squeeze(1)
             targets_float = targets.float()
@@ -34,6 +30,28 @@ class DiceLoss(nn.Module):
         union = probs.sum(dims) + targets_onehot.sum(dims)
         dice = (2 * intersection + self.smooth) / (union + self.smooth)
         return 1 - dice.mean()
+    
+class BinaryDiceLoss(nn.Module):
+    def __init__(self, smooth=1.0):
+        super().__init__()
+        self.smooth = smooth
+
+    def forward(self, logits, targets):
+        # logits: [B, H, W]
+        # targets: [B, H, W]
+        # logits = logits.squeeze(1)
+        # targets = targets.squeeze(1)
+        
+        probs = torch.sigmoid(logits)
+        
+        # Flatten to compute sum across batch, height, and width
+        probs_flat = probs.view(-1)
+        targets_flat = targets.view(-1)
+        
+        intersection = (probs_flat * targets_flat).sum()
+        dice = (2.0 * intersection + self.smooth) / (probs_flat.sum() + targets_flat.sum() + self.smooth)
+        
+        return 1 - dice
 
 
 class FocalLoss(nn.Module):
@@ -61,24 +79,26 @@ class FocalLoss(nn.Module):
 
 
 class CombinedLoss(nn.Module):
-    def __init__(self, ce_weight=1.0, dice_weight=1.0, class_weights=None, ignore_index=None):
+    def __init__(self, pos_weight=1.0, alpha=0.5, class_weights=None, ignore_index=None):
         super().__init__()
-        self.ce_weight = ce_weight
-        self.dice_weight = dice_weight
-        ignore = ignore_index if ignore_index is not None else -100
+        self.alpha = alpha
 
         weight_tensor = torch.tensor(class_weights, dtype=torch.float32) if class_weights else None
-        self.ce = nn.CrossEntropyLoss(weight=weight_tensor, ignore_index=ignore)
-        self.dice = DiceLoss(ignore_index=ignore_index)
+        self.bce = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(pos_weight)) #pos_weight > 1 increases recall, pos_weight < 1 increases precision
+        self.dice = BinaryDiceLoss()
 
     def forward(self, logits, targets):
-        return self.ce_weight * self.ce(logits, targets) + self.dice_weight * self.dice(logits, targets)
+        logits = logits.squeeze(1) #[B, H, W]
+        targets = targets.squeeze(1).float() #[N, H, W]
+        
+        bce_loss = self.bce(logits, targets)
+        dice_loss = self.dice(logits, targets)
+        return (self.alpha * bce_loss) + ((1-self.alpha) * dice_loss)
 
 
 def get_loss(name, **kwargs):
     losses = {
-        "bce": lambda: nn.BCEWithLogitsLoss(
-            pos_weight=torch.tensor(kwargs["pos_weight"], dtype=torch.float32) if "pos_weight" in kwargs else None),
+        "bce": lambda: nn.BCEWithLogitsLoss(),
         "ce": lambda: nn.CrossEntropyLoss(
             weight=torch.tensor(kwargs["class_weights"], dtype=torch.float32) if "class_weights" in kwargs else None,
             ignore_index=kwargs.get("ignore_index", -100),
@@ -90,8 +110,8 @@ def get_loss(name, **kwargs):
             ignore_index=kwargs.get("ignore_index", -100),
         ),
         "combined": lambda: CombinedLoss(
-            ce_weight=kwargs.get("ce_weight", 1.0),
-            dice_weight=kwargs.get("dice_weight", 1.0),
+            alpha=kwargs.get("alpha", 0.5),
+            pos_weight=kwargs.get("pos_weight", 1.0),
             class_weights=kwargs.get("class_weights"),
             ignore_index=kwargs.get("ignore_index"),
         ),
