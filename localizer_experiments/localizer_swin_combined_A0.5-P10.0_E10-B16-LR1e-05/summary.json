@@ -1,0 +1,17 @@
+{
+  "experiment_name": "localizer_swin_combined_A0.5-P10.0_E10-B16-LR1e-05",
+  "best_val_macro_f1": 0.7712368845648259,
+  "final_val_macro_f1": 0.7712368845648259,
+  "best_val_accuracy": 0.895202469364287,
+  "hyperparameters": {
+    "BATCH_SIZE": 16,
+    "CROP_SIZE": 512,
+    "LR": 1e-05,
+    "WEIGHT_DECAY": 0.01,
+    "LOSS_TYPE": "combined",
+    "POS_WEIGHT": 10.0,
+    "ALPHA": 0.5
+  },
+  "mean_epoch_seconds": 116.52214202880859,
+  "run_dir": "/content/drive/MyDrive/Wreckognition/localizer_experiments/localizer_swin_combined_A0.5-P10.0_E10-B16-LR1e-05"
+}

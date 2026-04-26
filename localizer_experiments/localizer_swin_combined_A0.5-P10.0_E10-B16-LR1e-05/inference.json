@@ -1,0 +1,7 @@
+{
+  "experiment_name": "localizer_swin_combined_A0.5-P10.0_E10-B16-LR1e-05",
+  "inference f1": 0.7567016346886996,
+  "inference accuracy": 0.9666935020193282,
+  "inference precision": 0.667027789822155,
+  "inference recall": 0.8742328342134332
+}
