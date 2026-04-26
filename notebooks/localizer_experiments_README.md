@@ -63,6 +63,8 @@ Saved artifacts:
 - `inference.json`: metrics on test set
 - `inference_confusion_matrix.npy`: confusion matrix on test set
 
+After training and validation, the model is evaluated to see how it generalizes to the uncropped, 1024x1024 test set. This involves partitioning the 1024x1024 test image inputs into four 512x512 images. The model evaluates all four images, and results are combined to obtain our metrics.
+
 ## Recommended Experiments/Future Work
 
 ```python
@@ -71,6 +73,7 @@ CLASS_WEIGHTS = 1.0 vs vs 10.0 vs 20.0
 ALPHA = 0.25 vs 0.50 vs 0.75
 ```
 
-Additional experiments can inclusion of different loss functions, and varying hyperparameters such as batch size, epochs, learning rate, and weight decay.
+Additional experiments can explore different combination of loss functions, and varying hyperparameters such as batch size, epochs, learning rate, and weight decay. Another useful preprocessing step could be to include some negative training crops for model exposure ($<10\% building pixels$), which can help with generalization on the test set. 
 
 ## Takeaway
+Model performance definitely improved by using targeted crops. Generalization also performed well, achieving an f1 score of 0.757, precision of 0.667, recall of 0.874, and accuracy of 0.967. It makes sense that the encoder will have a hard time learning useful features for a heavily imbalanced dataset, even with efforts to rebalance classes with weighted loss functions. I'd say Swin
