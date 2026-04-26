@@ -5,33 +5,11 @@ import numpy as np
 import cv2
 from torch.utils.data import DataLoader
 from tqdm import tqdm
+import torchmetrics
 
-from src.datasets.xview_two_stage import XView2DamageDataset, get_transforms
-from src.models.localizer import LocalizerSwin
-from src.models.localizer_vdurnov import VdurnovLocalizer
-from src.models.damage_classifier import DamageSwin, DamageUNet
-from src.models.swin_unet import SwinUnet
+from src.datasets.damage_dataset import XView2DamageDataset
+from src.models.registry import load_model_from_checkpoint
 from src.utils.metrics import xview2_score
-
-
-MODEL_REGISTRY = {
-    "localizer_swin": LocalizerSwin,
-    "localizer_vdurnov": VdurnovLocalizer,
-    "damage_swin": DamageSwin,
-    "damage_unet": DamageUNet,
-    "swin_unet_onestage": SwinUnet,
-}
-
-
-def load_model(checkpoint_path, device):
-    ckpt = torch.load(checkpoint_path, map_location=device, weights_only=False)
-    config = ckpt["config"]
-    model_name = config["model"]
-    model = MODEL_REGISTRY[model_name](pretrained=False)
-    model.load_state_dict(ckpt["model_state_dict"])
-    model.to(device)
-    model.eval()
-    return model, config
 
 
 @torch.no_grad()
@@ -40,9 +18,8 @@ def stacked_evaluate(stage1_ckpt, stage2_ckpt, data_dir, output_dir,
     device = torch.device("cuda" if torch.cuda.is_available() else
                           "mps" if torch.backends.mps.is_available() else "cpu")
 
-    stage1_model, _ = load_model(stage1_ckpt, device)
-    stage2_model, _ = load_model(stage2_ckpt, device)
-
+    stage1_model, _ = load_model_from_checkpoint(stage1_ckpt, device)
+    stage2_model, _ = load_model_from_checkpoint(stage2_ckpt, device)
     dataset = XView2DamageDataset(
         data_dir=data_dir, phase="val", crop_size=crop_size,
         skip_empty=False,
@@ -50,11 +27,9 @@ def stacked_evaluate(stage1_ckpt, stage2_ckpt, data_dir, output_dir,
     loader = DataLoader(dataset, batch_size=batch_size, shuffle=False,
                         num_workers=num_workers, pin_memory=True)
 
-    loc_tp, loc_fp, loc_fn = 0.0, 0.0, 0.0
-    dmg_tp = [0.0] * 4
-    dmg_fp = [0.0] * 4
-    dmg_fn = [0.0] * 4
-    confusion = np.zeros((5, 5), dtype=np.int64)
+    loc_f1_metric = torchmetrics.F1Score(task="binary").to(device)
+    dmg_f1_metric = torchmetrics.F1Score(task="multiclass", num_classes=5, average="none", ignore_index=0).to(device)
+    conf_mat_metric = torchmetrics.ConfusionMatrix(task="multiclass", num_classes=5).to(device)
 
     os.makedirs(output_dir, exist_ok=True)
 
@@ -64,39 +39,26 @@ def stacked_evaluate(stage1_ckpt, stage2_ckpt, data_dir, output_dir,
 
         pre_images = images[:, :3]
         loc_logits = stage1_model(pre_images)
-        loc_pred = (torch.sigmoid(loc_logits.squeeze(1)) > 0.5).long()
+        loc_probs = torch.sigmoid(loc_logits.squeeze(1))
+        loc_pred = (loc_probs > 0.5).long()
+        
+        loc_f1_metric.update(loc_probs, (masks > 0).long())
 
         dmg_logits = stage2_model(images)
         dmg_pred = torch.argmax(dmg_logits, dim=1)
         dmg_pred = dmg_pred * (loc_pred > 0).long()
 
-        gt_buildings = (masks > 0).long()
-        tp = ((loc_pred == 1) & (gt_buildings == 1)).sum().item()
-        fp = ((loc_pred == 1) & (gt_buildings == 0)).sum().item()
-        fn = ((loc_pred == 0) & (gt_buildings == 1)).sum().item()
-        loc_tp += tp
-        loc_fp += fp
-        loc_fn += fn
+        dmg_f1_metric.update(dmg_pred, masks)
+        conf_mat_metric.update(dmg_pred, masks)
 
-        building_mask = gt_buildings.bool()
-        for cls in range(1, 5):
-            cls_pred = (dmg_pred == cls) & building_mask
-            cls_gt = (masks == cls) & building_mask
-            dmg_tp[cls - 1] += (cls_pred & cls_gt).sum().item()
-            dmg_fp[cls - 1] += (cls_pred & ~cls_gt).sum().item()
-            dmg_fn[cls - 1] += (~cls_pred & cls_gt).sum().item()
-
-        for i in range(5):
-            for j in range(5):
-                confusion[i, j] += ((masks == i) & (dmg_pred == j)).sum().item()
-
-    loc_f1 = (2 * loc_tp) / (2 * loc_tp + loc_fp + loc_fn + 1e-6)
+    loc_f1 = loc_f1_metric.compute().item()
+    dmg_f1s = dmg_f1_metric.compute()
+    confusion = conf_mat_metric.compute().cpu().numpy()
 
     class_names = ["no-damage", "minor", "major", "destroyed"]
     damage_f1s = {}
     for cls in range(4):
-        f1 = (2 * dmg_tp[cls]) / (2 * dmg_tp[cls] + dmg_fp[cls] + dmg_fn[cls] + 1e-6)
-        damage_f1s[class_names[cls]] = f1
+        damage_f1s[class_names[cls]] = dmg_f1s[cls + 1].item()
 
     score = xview2_score(loc_f1, damage_f1s)
 

@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
 
 from src.evaluation.stacked_eval import load_model
-from src.datasets.xview_two_stage import XView2DamageDataset
+from src.datasets.damage_dataset import XView2DamageDataset
 
 
 DAMAGE_COLORS = ListedColormap([

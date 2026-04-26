@@ -1,2 +1,3 @@
 """Dataset loaders and preprocessing utilities."""
-from src.datasets.xview_two_stage import XView2LocalizationDataset, XView2DamageDataset
+from src.datasets.localization_dataset import XView2LocalizationDataset
+from src.datasets.damage_dataset import XView2DamageDataset
