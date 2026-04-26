@@ -139,7 +139,78 @@ class XView2LocalizationDataset(Dataset):
         mask = augmented["mask"].float().unsqueeze(0)
         return augmented["image"].float(), mask
 
+class XView2LocalizationCropped(Dataset):
+    """Stage 1: pre-disaster cropped image -> binary building mask.
+    
+        Returns (image[3,H,W], mask[H,W]) where mask is 0=bg, 1=building.
+    """
+    def __init__(self, data_dir, phase="train", crop_size=512,
+                 folds_csv=None, fold=0, events=None, max_samples=None):
+        
+        self.transforms = get_transforms(phase, crop_size)
+        images_dir = os.path.join(data_dir, "cropped_images")
+        masks_dir = os.path.join(data_dir, "cropped_masks")
+        
+        # Match all pre-disaster crops
+        pre_masks = sorted(glob.glob(os.path.join(masks_dir, "*_pre_disaster_*.png")))
+        self.samples = []
 
+        valid_ids = None
+        if folds_csv is not None and os.path.exists(folds_csv):
+            df = pd.read_csv(folds_csv, dtype={"id": str})
+            df['id'] = df['id'].astype(str).str.strip()
+            
+            if phase == "train":
+                valid_ids = set(df[df["fold"] != fold]["id"].tolist())
+            else:
+                valid_ids = set(df[df["fold"] == fold]["id"].tolist())
+
+        for mask_path in pre_masks:
+            mask_filename = os.path.basename(mask_path)
+            img_path = os.path.join(images_dir, mask_filename)
+            
+            if not os.path.exists(img_path):
+                print(f'os.path.exists == False')
+                print(f'img_path: {img_path}')
+                continue
+
+            if events is not None:
+                event = extract_event(mask_filename)
+                if event not in events:
+                    print(f'event not in events')
+                    print(f'event: {event}')
+                    continue
+
+            # Filtering by tile_id (the base name before the y/x coordinates)
+            if valid_ids is not None:
+                # Extracts "joplin_0003" from "joplin_0003_pre_disaster_y0_x0.png"
+                tile_id = mask_filename.split("_pre_disaster")[0]
+                if tile_id not in valid_ids:
+                    continue
+
+            self.samples.append((img_path, mask_path))
+
+        if max_samples is not None:
+            self.samples = self.samples[:max_samples]
+
+        print(f"LocalizationDataset ({phase}): {len(self.samples)} samples")
+        
+    def __len__(self):
+        return len(self.samples)
+
+    def __getitem__(self, idx):
+        img_path, mask_path = self.samples[idx]
+        image = cv2.imread(img_path, cv2.IMREAD_COLOR)
+        image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+        mask = cv2.imread(mask_path, cv2.IMREAD_UNCHANGED)
+        
+        mask[mask == 255] = 0
+        mask = (mask > 0).astype(np.uint8)
+
+        augmented = self.transforms(image=image, mask=mask)
+        mask = augmented["mask"].float().unsqueeze(0)    
+        return augmented["image"].float(), mask
+    
 class XView2DamageDataset(Dataset):
     """Stage 2: pre+post concatenated → 5-class damage mask.
 
