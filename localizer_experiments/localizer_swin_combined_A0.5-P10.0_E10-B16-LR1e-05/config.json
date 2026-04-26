@@ -1,0 +1,12 @@
+{
+  "experiment_name": "localizer_swin_combined_A0.5-P10.0_E10-B16-LR1e-05",
+  "model_name": "localizer_swin",
+  "batch_size": 16,
+  "epochs": 10,
+  "lr": 1e-05,
+  "weight_decay": 0.01,
+  "loss_type": "combined",
+  "num_workers": 2,
+  "data_dir": "/content/wreckognition/data/xview2_tier3_test/train",
+  "timestamp": "2026-04-26T23:34:30"
+}

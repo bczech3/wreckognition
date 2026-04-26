@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 from tqdm import tqdm
 
-def create_tiles(image_dir, mask_dir, output_dir, tile_size=512, ratio_threshold=0.1):
+def create_tiles(image_dir, mask_dir, output_dir, tile_size=512, building_threshold=0.1):
     img_output_dir = os.path.join(output_dir, 'cropped_images')
     mask_output_dir = os.path.join(output_dir, 'cropped_masks')
     os.makedirs(img_output_dir, exist_ok=True)
@@ -35,8 +35,8 @@ def create_tiles(image_dir, mask_dir, output_dir, tile_size=512, ratio_threshold
                 building_pixels = np.count_nonzero(mask_crop > 0)
                 total_pixels = tile_size * tile_size
                 
-                # Check ratio: building / total >= 0.1 (1:10)
-                if (building_pixels / total_pixels) >= ratio_threshold:
+                # Check threshold: building / total >= 0.1
+                if (building_pixels / total_pixels) >= building_threshold:
                     img_crop = img[y:y+tile_size, x:x+tile_size]
                     
                     # Generate unique filename for the crop

@@ -29,8 +29,8 @@ Here are the steps to obtain the 512x512 crops on the Additional Tier3 dataset:
 1. Go to URL specified above, download the additional Tier3 training data (~17.3 GB)
 2. Edit directories based on stored location of tier 3 data inside create_masks.py file.
 Run create_masks.py to create masked .png images based on the json labels
-3. Edit directories based on stored location of data locations inside create_tiles.py file. 
-Run create_tiles.py to produce 512x512 crops that meet the 1:10 building-to-background ratio
+3. Edit directories based on stored data locations inside create_tiles.py file. 
+Run create_tiles.py to produce 512x512 crops that meet the 10% building percentage.
 
 12,738 files in masks -> 3,100 cropped images/cropped masks.
 
