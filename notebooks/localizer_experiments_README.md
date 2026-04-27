@@ -7,7 +7,7 @@ This README explains the experiment platform in `localizer_experiments.ipynb`.
 This notebook studies localization with a SWIN-UNet architecture, consisting of a Swin encoder and CNN decoder. The goal of the localizer is to perform binary segmentation to be able to distinguish building pixels from background pixels. Previous experiments yielded low validation f1 scores on the full training set ($<0.1$). However, the full training set has heavy class imbalance ($98.2\% background pixels$). This notebook explores using a more-balanced training dataset, acquired through additional preprocessing on the Tier3 dataset. After training, we explore how well the model generalizes to the challenge test set. 
 
 ## Preprocessing
-`create_masks.py`: Creates targets/masks based on the tier3 images and labels (json files).
+`create_masks.py`: Creates targets/masks based on the tier3 images and labels (json files). <br>
 `create_tiles.py`: Divides the 1024x1024 image into four non-overlapping 512x512 quadrants. Only keeps the quadrants that meet the building threshold of 10\%.
 
 
@@ -28,22 +28,22 @@ The images undergo augmentation (normalization, flips, rotations, etc) and are d
 
 ## Swin Forward Pass
 
-The input shape to our forward pass is:
+The input shape to our forward pass is: <br>
 `[B, 3, H, W]`
 
 We used the ```text swin_tiny_patch4_window7_224``` pretrained model. The high resolution input flowed through the swin architecture, producing downsampled, multi feature outputs. These outputs were upsampled through a CNN architecture using the encoder feature maps through skip connections.
 
-The output channels after data flows through the architecture is:
+The output channels after data flows through the architecture is: <br>
 `[B, 1, H, W]`
 
 ## Loss
 This notebook uses a combined loss. I used $\alpha=0.5$, evenly weighing Binary Cross Entropy and Dice loss functions. I used `POS_WEIGHT = 10.0` to more heavily weigh building pixel classification for BCE due to the imbalance. Theoretically, this results in higher recall since the model would produce less false negatives due to the heavier weighing. In a two-stage pipeline, output masks produced from a localizer would be used by the damage classifier in order to know what pixels are buildings, thus knowing which pixels to assess damage on. In this case, a higher recall would be preferred over higher precision because a higher precision would result in buildings pixels being classified as background, making the damage classifiers job more difficult.
 
+$$\text{CombinedLoss} = \alpha \text{BCE} + (1-\alpha)\text{DICE}$$
+
 Intuition:
 - Precision- Of all predicted building pixels, how many of them were actually buildings?
 - Recall- Of all actual building pixels, how many did we correctly identify?
-
-$$\text{CombinedLoss} = \alpha \text{BCE} + (1-\alpha)\text{DICE}$$
 
 ## Metrics
 After training and validation, the model was evaluated to see how it generalizes to the uncropped, 1024x1024 test set. This involves partitioning the 1024x1024 test image inputs into four 512x512 images, normalizing them with ImageNet weights (swin encoder weights were initialized with these weights). The model evaluates all four images, and results are combined to obtain our metrics.
