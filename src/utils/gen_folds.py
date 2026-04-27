@@ -1,8 +1,18 @@
 import os
+import re
 import json
 import argparse
 import pandas as pd
-from sklearn.model_selection import KFold
+from sklearn.model_selection import StratifiedKFold
+
+
+# tile IDs look like: "joplin-tornado_00000000" → disaster="joplin-tornado"
+DISASTER_RE = re.compile(r"^(.+)_\d+$")
+
+
+def disaster_of(tile_id):
+    m = DISASTER_RE.match(tile_id)
+    return m.group(1) if m else tile_id
 
 
 def generate_folds(label_dirs, out_csv="folds.csv", num_folds=5):
@@ -30,6 +40,7 @@ def generate_folds(label_dirs, out_csv="folds.csv", num_folds=5):
 
             data.append({
                 "id": tile_id,
+                "disaster": disaster_of(tile_id),
                 "nondamage": "no-damage" in subtypes or "un-classified" in subtypes,
                 "minor": "minor-damage" in subtypes,
                 "major": "major-damage" in subtypes,
@@ -42,13 +53,20 @@ def generate_folds(label_dirs, out_csv="folds.csv", num_folds=5):
         return
 
     df = pd.DataFrame(data)
-    kf = KFold(n_splits=num_folds, shuffle=True, random_state=42)
+    skf = StratifiedKFold(n_splits=num_folds, shuffle=True, random_state=42)
     df["fold"] = -1
-    for fold_idx, (_, val_idx) in enumerate(kf.split(df)):
+    for fold_idx, (_, val_idx) in enumerate(skf.split(df, df["disaster"])):
         df.loc[val_idx, "fold"] = fold_idx
 
     df.to_csv(out_csv, index=False)
-    print(f"Saved {len(df)} IDs with {num_folds} folds to {out_csv}")
+    print(f"Saved {len(df)} IDs with {num_folds} folds (stratified by disaster) to {out_csv}")
+
+    # Print per-fold disaster distribution to confirm stratification worked
+    print("\nPer-fold disaster counts (rows=disaster, cols=fold):")
+    pivot = df.pivot_table(index="disaster", columns="fold", values="id",
+                           aggfunc="count", fill_value=0)
+    pivot["TOTAL"] = pivot.sum(axis=1)
+    print(pivot.to_string())
 
 
 if __name__ == "__main__":

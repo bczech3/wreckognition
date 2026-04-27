@@ -88,7 +88,8 @@ class XView2LocalizationDataset(Dataset):
                 continue
 
             if valid_ids is not None:
-                tile_id = re.sub(r"_(pre|post)_disaster.*$", "", img_path)
+                fname = os.path.basename(img_path)
+                tile_id = re.sub(r"_(pre|post)_disaster\.(png|tif)$", "", fname)
                 if tile_id not in valid_ids:
                     continue
 
@@ -122,7 +123,7 @@ class XView2DamageDataset(Dataset):
 
     def __init__(self, data_dir, phase="train", crop_size=512,
                  folds_csv=None, fold=0, skip_empty=True,
-                 max_samples=None):
+                 skip_no_damage_only=True, max_samples=None):
         self.phase = phase
         self.spatial, self.pixel, self.normalize = get_damage_transforms(phase, crop_size)
         images_dir = os.path.join(data_dir, "images")
@@ -152,9 +153,11 @@ class XView2DamageDataset(Dataset):
             if valid_ids is not None and base not in valid_ids:
                 continue
 
-            if skip_empty and phase == "train":
+            if (skip_empty or skip_no_damage_only) and phase == "train":
                 m = cv2.imread(mask_path, cv2.IMREAD_UNCHANGED)
-                if m.max() == 0:
+                if skip_empty and m.max() == 0:
+                    continue
+                if skip_no_damage_only and m.max() <= 1:
                     continue
 
             self.samples.append((pre_img, post_img, mask_path))

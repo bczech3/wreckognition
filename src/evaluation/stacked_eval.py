@@ -11,6 +11,7 @@ from src.models.localizer import LocalizerSwin
 from src.models.localizer_vdurnov import VdurnovLocalizer
 from src.models.damage_classifier import DamageSwin, DamageUNet
 from src.models.swin_unet import SwinUnet
+from src.models.damage_swin_siamese import DamageSwinSiamese
 from src.utils.metrics import xview2_score
 
 
@@ -20,6 +21,7 @@ MODEL_REGISTRY = {
     "damage_swin": DamageSwin,
     "damage_unet": DamageUNet,
     "swin_unet_onestage": SwinUnet,
+    "damage_swin_siamese": DamageSwinSiamese,
 }
 
 
@@ -66,7 +68,10 @@ def stacked_evaluate(stage1_ckpt, stage2_ckpt, data_dir, output_dir,
         loc_logits = stage1_model(pre_images)
         loc_pred = (torch.sigmoid(loc_logits.squeeze(1)) > 0.5).long()
 
-        dmg_logits = stage2_model(images)
+        if getattr(stage2_model, "is_siamese", False):
+            dmg_logits = stage2_model(images[:, :3], images[:, 3:])
+        else:
+            dmg_logits = stage2_model(images)
         dmg_pred = torch.argmax(dmg_logits, dim=1)
         dmg_pred = dmg_pred * (loc_pred > 0).long()
 

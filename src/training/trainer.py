@@ -13,6 +13,7 @@ from src.models.localizer import LocalizerSwin
 from src.models.localizer_vdurnov import VdurnovLocalizer
 from src.models.damage_classifier import DamageSwin, DamageUNet
 from src.models.swin_unet import SwinUnet
+from src.models.damage_swin_siamese import DamageSwinSiamese
 from src.training.losses import get_loss
 from src.utils.metrics import localization_f1, damage_f1_per_class, xview2_score
 
@@ -23,6 +24,7 @@ MODEL_REGISTRY = {
     "damage_swin": DamageSwin,
     "damage_unet": DamageUNet,
     "swin_unet_onestage": SwinUnet,
+    "damage_swin_siamese": DamageSwinSiamese,
 }
 
 
@@ -84,7 +86,11 @@ class Trainer:
             train_ds = XView2LocalizationDataset(phase="train", **ds_kwargs)
             val_ds = XView2LocalizationDataset(phase="val", **ds_kwargs)
         else:
-            train_ds = XView2DamageDataset(phase="train", **ds_kwargs)
+            train_ds = XView2DamageDataset(
+                phase="train",
+                skip_no_damage_only=cfg.get("skip_no_damage_only", True),
+                **ds_kwargs,
+            )
             val_ds = XView2DamageDataset(phase="val", **ds_kwargs)
 
         bs = cfg.get("batch_size", 8)
@@ -134,6 +140,12 @@ class Trainer:
         print(f"Training complete. Best metric: {self.best_metric:.4f}")
         return self.best_metric
 
+    def _forward_model(self, images):
+        # Siamese models take pre and post separately; non-Siamese take the 6ch concat.
+        if getattr(self.model, "is_siamese", False):
+            return self.model(images[:, :3], images[:, 3:])
+        return self.model(images)
+
     def _train_epoch(self, epoch, total_epochs):
         self.model.train()
         total_loss = 0.0
@@ -147,13 +159,13 @@ class Trainer:
 
             if self.use_amp:
                 with autocast():
-                    outputs = self.model(images)
+                    outputs = self._forward_model(images)
                     loss = self._compute_loss(outputs, masks)
                 self.scaler.scale(loss).backward()
                 self.scaler.step(self.optimizer)
                 self.scaler.update()
             else:
-                outputs = self.model(images)
+                outputs = self._forward_model(images)
                 loss = self._compute_loss(outputs, masks)
                 loss.backward()
                 self.optimizer.step()
@@ -174,7 +186,7 @@ class Trainer:
             images = images.to(self.device)
             masks = masks.to(self.device)
 
-            outputs = self.model(images)
+            outputs = self._forward_model(images)
             loss = self._compute_loss(outputs, masks)
             total_loss += loss.item()
 
