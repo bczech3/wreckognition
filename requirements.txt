@@ -27,5 +27,8 @@ ipykernel
 ipywidgets
 python-dotenv
 
+# Metrics
+torchmetrics
+
 # Testing
 pytest

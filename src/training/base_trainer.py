@@ -107,13 +107,13 @@ class BaseTrainer:
 
             if self.use_amp:
                 with autocast():
-                    outputs = self.model(images)
+                    outputs = self._forward_model(images)
                     loss = self._compute_loss(outputs, masks)
                 self.scaler.scale(loss).backward()
                 self.scaler.step(self.optimizer)
                 self.scaler.update()
             else:
-                outputs = self.model(images)
+                outputs = self._forward_model(images)
                 loss = self._compute_loss(outputs, masks)
                 loss.backward()
                 self.optimizer.step()
@@ -162,7 +162,7 @@ class BaseTrainer:
             images = images.to(self.device).contiguous()
             masks = masks.to(self.device).contiguous()
 
-            outputs = self.model(images)
+            outputs = self._forward_model(images)
             loss = self._compute_loss(outputs, masks)
             total_loss += loss.item()
 
@@ -171,6 +171,11 @@ class BaseTrainer:
         avg_loss = total_loss / max(len(self.val_loader), 1)
         f1 = self._compute_metrics()
         return avg_loss, f1
+
+    def _forward_model(self, images):
+        if getattr(self.model, "is_siamese", False):
+            return self.model(images[:, :3], images[:, 3:])
+        return self.model(images)
 
     # --- Abstract methods to be implemented by child classes ---
     def _build_datasets(self):

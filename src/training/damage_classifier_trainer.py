@@ -21,7 +21,13 @@ class DamageClassifierTrainer(BaseTrainer):
             fold=cfg.get("fold", 0),
             max_samples=cfg.get("max_samples"),
         )
-        train_ds = XView2DamageDataset(phase="train", **ds_kwargs)
+        train_ds = XView2DamageDataset(
+            phase="train",
+            skip_no_damage_only=cfg.get("skip_no_damage_only", False),
+            oversample_damage=cfg.get("oversample_damage", False),
+            oversample_factor=cfg.get("oversample_factor", 2),
+            **ds_kwargs,
+        )
         val_ds = XView2DamageDataset(phase="val", **ds_kwargs)
         return train_ds, val_ds
     

@@ -18,6 +18,8 @@ class XView2DamageDataset(Dataset):
 
     def __init__(self, data_dir, phase="train", crop_size=512,
                  folds_csv=None, fold=0, skip_empty=True,
+                 skip_no_damage_only=False,
+                 oversample_damage=False, oversample_factor=2,
                  max_samples=None):
         self.phase = phase
         self.spatial, self.pixel, self.normalize = get_transforms(phase, crop_size)
@@ -48,15 +50,31 @@ class XView2DamageDataset(Dataset):
             if valid_ids is not None and base not in valid_ids:
                 continue
 
-            if skip_empty and phase == "train":
+            if phase == "train":
                 m = cv2.imread(mask_path, cv2.IMREAD_UNCHANGED)
-                if m.max() == 0:
+                # skip tiles where every pixel is background. No buildings at all. Without this, training is bad.
+                if skip_empty and m.max() == 0:
+                    continue
+                # skip tiles where we have class 1 with intact buildings only.
+                # these tiles are also useless. Never sees a damaged pixel and learns nothing about classes 2-4.
+                if skip_no_damage_only and m.max() <= 1:
                     continue
 
             self.samples.append((pre_img, post_img, mask_path))
 
         if max_samples is not None:
             self.samples = self.samples[:max_samples]
+
+        if phase == "train" and oversample_damage and oversample_factor > 1:
+            """
+            Repeat the sample list oversample_factor times so the model sees each
+            damage-containing image multiple times per epoch. 
+
+            Each duplicate is a different experience for the model with augmentations
+            random crop, flip, rotate are applied at __getitem__.
+            So the same file path appearing twice produces two different 512x512 patches, not the same pixels twice.
+            """
+            self.samples = self.samples * oversample_factor
 
         print(f"DamageDataset ({phase}): {len(self.samples)} samples")
 
