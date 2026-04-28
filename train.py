@@ -3,8 +3,10 @@ import os
 import yaml
 from pathlib import Path
 
-from src.training.trainer import Trainer
-
+from src.training.localizer_trainer import LocalizerTrainer
+from src.training.damage_classifier_trainer import DamageClassifierTrainer
+from src.models.registry import build_model
+from src.models.constants import TaskType
 
 def _load_local_env():
     env_path = Path(__file__).parent / "local.env"
@@ -35,6 +37,15 @@ def main():
 
     trainer = Trainer(config)
 
+    model = build_model(config)
+    model_task_type = getattr(model, "task_type", None)
+    if model_task_type == TaskType.LOCALIZER:
+        trainer = LocalizerTrainer(model, config)
+    elif model_task_type == TaskType.DAMAGE_CLASSIFIER:
+        trainer = DamageClassifierTrainer(model, config)
+    else:
+        raise ValueError(f"Model {model.__class__.__name__} does not define a valid 'task_type' attribute.")
+    
     if args.resume:
         trainer.resume(args.resume)
 
