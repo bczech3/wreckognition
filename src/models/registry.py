@@ -5,6 +5,7 @@ from src.models.localizer_vdurnov import VdurnovLocalizer
 from src.models.damage_swin import DamageSwin
 from src.models.damage_unet import DamageUNet
 from src.models.swin_unet import SwinUnet
+from src.models.damage_swin_siamese import DamageSwinSiamese
 
 MODEL_REGISTRY = {
     "localizer_swin": LocalizerSwin,
@@ -12,6 +13,7 @@ MODEL_REGISTRY = {
     "damage_swin": DamageSwin,
     "damage_unet": DamageUNet,
     "swin_unet_onestage": SwinUnet,
+    "damage_swin_siamese": DamageSwinSiamese,
 }
 
 def build_model(config):

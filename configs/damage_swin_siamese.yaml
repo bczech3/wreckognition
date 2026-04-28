@@ -1,0 +1,22 @@
+model: damage_swin_siamese
+pretrained: true
+data_dir: /path/to/train
+folds_csv: folds.csv
+fold: 0
+crop_size: 512
+batch_size: 8
+num_workers: 4
+epochs: 30
+checkpoint_dir: outputs/damage_swin_siamese
+
+optimizer:
+  lr: 0.00006
+  weight_decay: 0.01
+  min_lr: 0.0000001
+
+loss:
+  name: combined
+  ce_weight: 1.0
+  dice_weight: 1.0
+  class_weights: [0.0, 0.5, 10.0, 4.0, 10.0]
+  ignore_index: 0
