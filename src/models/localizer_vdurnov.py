@@ -7,7 +7,7 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 import torchvision.models
-
+from src.models.constants import TaskType
 
 class ConvRelu(nn.Module):
     def __init__(self, in_channels, out_channels, kernel_size=3):
@@ -27,6 +27,7 @@ class VdurnovLocalizer(nn.Module):
     Input:  [B, 3, H, W]  pre-disaster image
     Output: [B, 1, H, W]  raw logits (apply sigmoid for building probability)
     """
+    task_type = TaskType.LOCALIZER
 
     def __init__(self, pretrained=True):
         super().__init__()
