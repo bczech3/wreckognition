@@ -1,7 +1,20 @@
 import argparse
+import os
 import yaml
+from pathlib import Path
 
 from src.training.trainer import Trainer
+
+
+def _load_local_env():
+    env_path = Path(__file__).parent / "local.env"
+    if not env_path.exists():
+        return
+    for line in env_path.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip())
 
 
 def main():
@@ -10,8 +23,15 @@ def main():
     parser.add_argument("--resume", type=str, default=None, help="Path to checkpoint to resume from")
     args = parser.parse_args()
 
+    _load_local_env()
+
     with open(args.config, "r") as f:
         config = yaml.safe_load(f)
+
+    data_dir_env = os.environ.get("DATA_DIR")
+    if data_dir_env:
+        dirs = [d.strip() for d in data_dir_env.split(":") if d.strip()]
+        config["data_dir"] = dirs if len(dirs) > 1 else dirs[0]
 
     trainer = Trainer(config)
 
