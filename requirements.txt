@@ -26,3 +26,6 @@ jupyter
 ipykernel
 ipywidgets
 python-dotenv
+
+# Testing
+pytest
