@@ -35,8 +35,6 @@ def main():
         dirs = [d.strip() for d in data_dir_env.split(":") if d.strip()]
         config["data_dir"] = dirs if len(dirs) > 1 else dirs[0]
 
-    trainer = Trainer(config)
-
     model = build_model(config)
     model_task_type = getattr(model, "task_type", None)
     if model_task_type == TaskType.LOCALIZER:
