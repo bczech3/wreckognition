@@ -8,6 +8,7 @@ from torch.optim.lr_scheduler import CosineAnnealingLR
 from torch.cuda.amp import GradScaler, autocast
 from torch.utils.data import DataLoader
 from tqdm import tqdm
+from torch.utils.tensorboard import SummaryWriter
 
 class BaseTrainer:
     """Base class for shared training operations (optimizer, logging, saving, epoch loop)."""
@@ -43,6 +44,11 @@ class BaseTrainer:
         self.log_path = os.path.join(self.output_dir, "training_log.csv")
         self._init_log()
 
+        try:
+            self.writer = SummaryWriter(log_dir=os.path.join(self.output_dir, "tb"))
+        except ImportError:
+            self.writer = None
+
     def _build_dataloaders(self):
         train_ds, val_ds = self._build_datasets()
 
@@ -73,17 +79,27 @@ class BaseTrainer:
         print(f"Training on {self.device} | model={self.config['model']} | epochs={epochs}")
 
         for epoch in range(self.start_epoch, epochs):
-            train_loss = self._train_epoch(epoch, epochs)
+            train_loss, grad_norm = self._train_epoch(epoch, epochs)
             val_loss, val_metric = self._validate_epoch()
             self.scheduler.step()
 
             lr = self.optimizer.param_groups[0]["lr"]
             print(f"Epoch {epoch+1}/{epochs} | train_loss={train_loss:.4f} | val_loss={val_loss:.4f} | "
-                  f"val_metric={val_metric:.4f} | lr={lr:.2e}")
+                  f"val_metric={val_metric:.4f} | lr={lr:.2e} | grad_norm={grad_norm:.3f}")
 
             with open(self.log_path, "a", newline="") as f:
                 csv.writer(f).writerow([epoch + 1, f"{train_loss:.6f}", f"{val_loss:.6f}",
                                         f"{val_metric:.6f}", f"{lr:.2e}"])
+
+            if self.writer:
+                self.writer.add_scalar("loss/train", train_loss, epoch + 1)
+                self.writer.add_scalar("loss/val", val_loss, epoch + 1)
+                self.writer.add_scalar("metric/val_f1", val_metric, epoch + 1)
+                self.writer.add_scalar("lr", lr, epoch + 1)
+                self.writer.add_scalar("grad/global_norm", grad_norm, epoch + 1)
+                log_extra = getattr(self, "_log_extra_tb", None)
+                if log_extra is not None:
+                    log_extra(self.writer, epoch + 1)
 
             self._save_checkpoint(epoch, val_metric, "last.pt")
             if val_metric > self.best_metric:
@@ -91,17 +107,25 @@ class BaseTrainer:
                 self._save_checkpoint(epoch, val_metric, "best.pt")
                 print(f"  New best: {val_metric:.4f}")
 
+        if self.writer:
+            self._log_hparams()
+            self.writer.close()
+
         print(f"Training complete. Best metric: {self.best_metric:.4f}")
         return self.best_metric
 
     def _train_epoch(self, epoch, total_epochs):
         self.model.train()
         total_loss = 0.0
+        total_grad_norm = 0.0
+        observe = getattr(self, "_observe_train_batch", None)
         pbar = tqdm(self.train_loader, desc=f"Epoch {epoch+1}/{total_epochs}")
 
         for images, masks in pbar:
             images = images.to(self.device).contiguous()
             masks = masks.to(self.device).contiguous()
+            if observe is not None:
+                observe(masks)
 
             self.optimizer.zero_grad()
 
@@ -110,18 +134,23 @@ class BaseTrainer:
                     outputs = self._forward_model(images)
                     loss = self._compute_loss(outputs, masks)
                 self.scaler.scale(loss).backward()
+                self.scaler.unscale_(self.optimizer)
+                grad_norm = torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=float("inf"))
                 self.scaler.step(self.optimizer)
                 self.scaler.update()
             else:
                 outputs = self._forward_model(images)
                 loss = self._compute_loss(outputs, masks)
                 loss.backward()
+                grad_norm = torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=float("inf"))
                 self.optimizer.step()
 
             total_loss += loss.item()
+            total_grad_norm += grad_norm.item()
             pbar.set_postfix(loss=f"{loss.item():.4f}")
 
-        return total_loss / len(self.train_loader)
+        n = max(len(self.train_loader), 1)
+        return total_loss / n, total_grad_norm / n
 
     def _save_checkpoint(self, epoch, metric, filename):
         path = os.path.join(self.output_dir, filename)
@@ -177,10 +206,28 @@ class BaseTrainer:
             return self.model(images[:, :3], images[:, 3:])
         return self.model(images)
 
+    def _log_hparams(self):
+        flat = {}
+        def _flatten(prefix, obj):
+            if isinstance(obj, dict):
+                for k, v in obj.items():
+                    _flatten(f"{prefix}.{k}" if prefix else k, v)
+            elif isinstance(obj, (int, float, str, bool)):
+                flat[prefix] = obj
+            elif obj is None:
+                flat[prefix] = "None"
+            else:
+                flat[prefix] = str(obj)
+        _flatten("", self.config)
+        try:
+            self.writer.add_hparams(flat, {"hparam/best_val_f1": float(self.best_metric)})
+        except Exception as e:
+            print(f"  TB add_hparams failed: {e}")
+
     # --- Abstract methods to be implemented by child classes ---
     def _build_datasets(self):
         raise NotImplementedError
-    
+
     def _setup_metrics(self):
         raise NotImplementedError
 
