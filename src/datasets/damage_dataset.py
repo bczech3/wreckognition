@@ -10,9 +10,9 @@ from albumentations.pytorch import ToTensorV2
 
 
 class XView2DamageDataset(Dataset):
-    """Stage 2: pre+post concatenated → 5-class damage mask.
+    """Stage 2: pre+post concatenated [optionally + building mask] 5-class damage mask.
 
-    Returns (image[6,H,W], mask[H,W]) where mask values:
+    Returns (image[6 or 7,H,W], mask[H,W]) where mask values:
     0=bg, 1=no-damage, 2=minor, 3=major, 4=destroyed.
     """
 
@@ -20,8 +20,9 @@ class XView2DamageDataset(Dataset):
                  folds_csv=None, fold=0, skip_empty=True,
                  skip_no_damage_only=False,
                  oversample_damage=False, oversample_factor=2,
-                 max_samples=None):
+                 max_samples=None, teacher_forcing=False):
         self.phase = phase
+        self.teacher_forcing = teacher_forcing
         self.spatial, self.pixel, self.normalize = get_transforms(phase, crop_size)
         images_dir = os.path.join(data_dir, "images")
         masks_dir = os.path.join(data_dir, "masks")
@@ -102,7 +103,12 @@ class XView2DamageDataset(Dataset):
         pre = self.normalize(image=pre)["image"].float()
         post = self.normalize(image=post)["image"].float()
 
-        image = torch.cat([pre, post], dim=0)
+        if self.teacher_forcing:
+            building_mask = (torch.tensor(mask, dtype=torch.float32) > 0).unsqueeze(0)
+            image = torch.cat([pre, post, building_mask], dim=0)
+        else:
+            image = torch.cat([pre, post], dim=0)
+            
         return image, torch.tensor(mask, dtype=torch.long)
 
 
