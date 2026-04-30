@@ -19,11 +19,14 @@ MODEL_REGISTRY = {
 def build_model(config):
     """Instantiate a model from a training configuration dictionary."""
     model_name = config["model"]
-    pretrained = config.get("pretrained", True)
     if model_name not in MODEL_REGISTRY:
         raise ValueError(f"Unknown model: {model_name}. Available: {list(MODEL_REGISTRY.keys())}")
     
-    kwargs = {"pretrained": pretrained}
+    kwargs = {
+        "pretrained": config.get("pretrained", True),
+        # This is only used for damage classifiers.
+        "teacher_forcing": config.get("teacher_forcing", False),
+    }
     if "swin" in model_name:
         kwargs["img_size"] = config.get("crop_size", 512)
     elif model_name == "localizer_vdurnov":

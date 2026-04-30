@@ -48,6 +48,7 @@ class DamageClassifierTrainer(BaseTrainer):
             folds_csv=cfg.get("folds_csv"),
             fold=cfg.get("fold", 0),
             max_samples=cfg.get("max_samples"),
+            teacher_forcing=cfg.get("teacher_forcing", False),
         )
         train_ds = XView2DamageDataset(
             phase="train",

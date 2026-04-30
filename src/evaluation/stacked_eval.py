@@ -19,10 +19,13 @@ def stacked_evaluate(stage1_ckpt, stage2_ckpt, data_dir, output_dir,
                           "mps" if torch.backends.mps.is_available() else "cpu")
 
     stage1_model, _ = load_model_from_checkpoint(stage1_ckpt, device)
-    stage2_model, _ = load_model_from_checkpoint(stage2_ckpt, device)
+    stage2_model, stage2_config = load_model_from_checkpoint(stage2_ckpt, device)
+    
+    teacher_forcing = stage2_config.get("teacher_forcing", False)
+
     dataset = XView2DamageDataset(
         data_dir=data_dir, phase="val", crop_size=crop_size,
-        skip_empty=False,
+        skip_empty=False, teacher_forcing=teacher_forcing
     )
     loader = DataLoader(dataset, batch_size=batch_size, shuffle=False,
                         num_workers=num_workers, pin_memory=True)
@@ -43,6 +46,12 @@ def stacked_evaluate(stage1_ckpt, stage2_ckpt, data_dir, output_dir,
         loc_pred = (loc_probs > 0.5).long()
         
         loc_f1_metric.update(loc_probs, (masks > 0).long())
+
+        # If the damage classifier was trained with teacher forcing, it expects 7 channels.
+        # We replace the 7th channel (which contains the GT building mask from the dataset)
+        # with our predicted building mask from the localizer.
+        if teacher_forcing:
+            images[:, 6] = loc_pred.float()
 
         dmg_logits = stage2_model(images)
         dmg_pred = torch.argmax(dmg_logits, dim=1)
