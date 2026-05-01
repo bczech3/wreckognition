@@ -13,8 +13,10 @@ def localization_f1(pred_mask, gt_mask, threshold=0.5):
     fn = ((1 - pred) * gt).sum()
     
     f1 = (2 * tp) / (2 * tp + fp + fn + 1e-6)
-    iou = tp / (tp + fp + fn + 1e-6)
-    return {"tp": tp.item(), "tn": tn.item(), "fp": fp.item(), "fn": fn.item(), "f1": f1.item(), "iou": iou.item()}
+    iou_building = tp / (tp + fp + fn + 1e-6)
+    iou_background = tn / (tn + fn + fp + 1e-6)
+    return {"tp": tp.item(), "tn": tn.item(), "fp": fp.item(), "fn": fn.item(), "f1": f1.item(), 
+            "building_iou": iou_building.item(), "background_iou": iou_background.item()}
 
 
 def damage_f1_per_class(pred, gt, building_mask=None, num_classes=5):

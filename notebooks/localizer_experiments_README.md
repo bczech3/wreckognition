@@ -31,7 +31,7 @@ The images undergo augmentation (normalization, flips, rotations, etc) and are d
 The input shape to our forward pass is: <br>
 `[B, 3, H, W]`
 
-We used the ```text swin_tiny_patch4_window7_224``` pretrained model. The high resolution input flowed through the swin architecture, producing downsampled, multi feature outputs. These outputs were upsampled through a CNN architecture using the encoder feature maps through skip connections.
+We used the ```swin_tiny_patch4_window7_224``` pretrained model. The high resolution input flowed through the swin architecture, producing downsampled, multi feature outputs. These outputs were upsampled through a CNN architecture using the encoder feature maps through skip connections.
 
 The output channels after data flows through the architecture is: <br>
 `[B, 1, H, W]`
@@ -60,10 +60,12 @@ Saved artifacts:
 - `config.json`: hyperparameters and data settings
 - `history.csv`: epoch-by-epoch metrics
 - `summary.json`: best/final metrics
+- `training_curves.png`: 
 - `best_model.pt`: best model saved, if enabled
 - `best_confusion_matrix.npy`: best validation confusion matrix
 - `inference.json`: metrics on test set
 - `inference_confusion_matrix.npy`: confusion matrix on test set
+- `test_qualitative_results.png`: Visual comparison of ground truth masks to model prediction masks on 5 test set examples
 
 
 ## Recommended Experiments/Future Work
@@ -74,7 +76,7 @@ CLASS_WEIGHTS = 1.0 vs vs 10.0 vs 20.0
 ALPHA = 0.25 vs 0.50 vs 0.75
 ```
 
-Additional experiments can explore different combination of loss functions, and varying hyperparameters such as batch size, epochs, learning rate, and weight decay. Another useful preprocessing step could be to include some negative training crops for model exposure ($<10\% building pixels$), which can help with generalization on the test set. 
+Additional experiments can explore different combination of loss functions, and varying hyperparameters such as batch size, epochs, learning rate, and weight decay. Another useful preprocessing step could be to include some negative training crops for model exposure ($<10%$ building pixels$), which can help with generalization on the test set. 
 
 ## Takeaway
-Model performance improved by using targeted image crops. The model generalized well to the test set, achieving an f1 score of 0.757, precision of 0.667, recall of 0.874, and accuracy of 0.967. It makes sense that the encoder will have a hard time learning useful features for a heavily imbalanced dataset, even with efforts to rebalance classes with weighted loss functions. Based on results, there is good evidence that a Swin-UNet implementation could perform well as a localizer.
+Model performance improved by using targeted image crops. The model generalized well to the test set, achieving an f1 score of 0.757, precision of 0.667, recall of 0.874, and accuracy of 0.967. It makes sense that the encoder will have a hard time learning useful features for a heavily imbalanced dataset, even with the use of weighted loss functions. Based on results, there is good evidence that a Swin-UNet implementation could perform well as a localizer.
