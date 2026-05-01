@@ -1,8 +1,13 @@
 {
   "experiment_name": "localizer_swin_combined_A0.5-P10.0_E10-B16-LR1e-05",
-  "best_val_macro_f1": 0.7712368845648259,
-  "final_val_macro_f1": 0.7712368845648259,
-  "best_val_accuracy": 0.895202469364287,
+  "best_epoch": 10,
+  "train_f1": 0.7139759994450293,
+  "best_val_f1": 0.7709133899197417,
+  "val_accuracy": 0.8950372806672104,
+  "val_precision": 0.6402191565049474,
+  "val_recall": 0.9686543245804148,
+  "building_iou": 0.6272246264804738,
+  "background_iou": 0.8725239620289923,
   "hyperparameters": {
     "BATCH_SIZE": 16,
     "CROP_SIZE": 512,
@@ -12,6 +17,6 @@
     "POS_WEIGHT": 10.0,
     "ALPHA": 0.5
   },
-  "mean_epoch_seconds": 116.52214202880859,
+  "mean_epoch_seconds": 105.94927372932435,
   "run_dir": "/content/drive/MyDrive/Wreckognition/localizer_experiments/localizer_swin_combined_A0.5-P10.0_E10-B16-LR1e-05"
 }
