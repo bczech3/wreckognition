@@ -1,68 +1,50 @@
 import torch
 import torch.nn as nn
-import timm
+from src.models.backbones.microsoft_swin_impl import SwinTransformer
+from src.models.backbones.swin_encoder_base import SwinEncoderBase
 
-
-class SwinEncoder(nn.Module):
-    """Multi-scale Swin-Tiny encoder using timm's features_only mode.
-
-    Returns 4 feature maps at 1/4, 1/8, 1/16, 1/32 of input resolution.
-    Supports 3-channel (stage-1) and 6-channel (stage-2) inputs.
-    For 6-channel input with pretrained weights, duplicates the patch-embed
-    conv weights and divides by 2 to preserve activation scale.
+class SwinEncoder(SwinTransformer, SwinEncoderBase):
     """
-
-    def __init__(self, in_chans=3, img_size=512, pretrained=True):
-        super().__init__()
-        self.encoder = timm.create_model(
-            "swin_tiny_patch4_window7_224",
-            features_only=True,
-            out_indices=(0, 1, 2, 3),
-            pretrained=pretrained,
-            in_chans=3,
-            img_size=img_size,
+    Wraps the official Microsoft SwinTransformer implementation to output
+    the 4 hierarchical feature maps.
+    """
+    def __init__(self, in_chans=3, img_size=512):
+        # Initialize the official reference implementation class with
+        # parameters matching our pretrained model.
+        super().__init__(
+            img_size=img_size, patch_size=4, in_chans=3, embed_dim=96,
+            depths=[2, 2, 6, 2], num_heads=[3, 6, 12, 24], window_size=7
         )
-
-        if in_chans != 3 and pretrained:
-            self._inflate_input_channels(in_chans)
-        elif in_chans != 3:
-            old_pe = self.encoder.patch_embed.proj
-            self.encoder.patch_embed.proj = nn.Conv2d(
-                in_chans, old_pe.out_channels,
-                kernel_size=old_pe.kernel_size,
-                stride=old_pe.stride,
-                padding=old_pe.padding,
-            )
-
-        self.encoder.patch_embed.proj.register_forward_hook(_ensure_contiguous_backprop)
-
-    def _inflate_input_channels(self, in_chans):
-        old_conv = self.encoder.patch_embed.proj
-        new_conv = nn.Conv2d(
-            in_chans, old_conv.out_channels,
-            kernel_size=old_conv.kernel_size,
-            stride=old_conv.stride,
-            padding=old_conv.padding,
-        )
-        with torch.no_grad():
-            repeats = (in_chans + 2) // 3
-            new_weight = old_conv.weight.repeat(1, repeats, 1, 1)[:, :in_chans, :, :]
-            new_weight *= 3.0 / in_chans
-            new_conv.weight.copy_(new_weight)
-            if old_conv.bias is not None:
-                new_conv.bias.copy_(old_conv.bias)
-        self.encoder.patch_embed.proj = new_conv
+        
+        # Inflate input channels if necessary (e.g. 6 or 7 channels for Teacher Forcing)
+        if in_chans != 3:
+            self._inflate_input_channels(in_chans, self.patch_embed)
+            
+        self._apply_contiguous_hook(self.patch_embed)
+    
+        self.out_norms = nn.ModuleList([nn.LayerNorm(ch) for ch in self.feature_channels()])
 
     def forward(self, x):
-        features = self.encoder(x)
-        return [f.permute(0, 3, 1, 2).contiguous() for f in features]
+        """Overrides the official forward pass to extract intermediate features."""
+        x = self.patch_embed(x)
+        x = self.pos_drop(x)
 
-    @property
-    def feature_channels(self):
-        return [96, 192, 384, 768]
+        outs = []
+        for i, layer in enumerate(self.layers):
+            # Pass through the attention blocks of the current stage
+            for block in layer.blocks:
+                # this block is the figure 3.b of the paper
+                x = block(x)
 
-# To avoid the issue described in https://stackoverflow.com/q/66750391
-def _ensure_contiguous_backprop(module, input, output):
-    if output.requires_grad:
-        output.register_hook(lambda grad: grad.contiguous())
-    return output
+            x_out = self.out_norms[i](x)
+            H = self.patch_embed.patches_resolution[0] // (2 ** i)
+            W = self.patch_embed.patches_resolution[1] // (2 ** i)
+            B, _, C = x_out.shape
+            out = x_out.view(B, H, W, C).permute(0, 3, 1, 2).contiguous()
+            outs.append(out)
+
+            # Apply patch merging for the next stage (note wont happen in the first stage)
+            if layer.downsample is not None:
+                x = layer.downsample(x)
+
+        return outs

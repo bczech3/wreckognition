@@ -1,5 +1,6 @@
 import torch
 import torch.nn as nn
+from src.models.backbones.swin_encoder_pretrained import SwinEncoderPretrained
 from src.models.backbones.swin_encoder import SwinEncoder
 from src.models.backbones.swin_decoder import SwinDecoder
 from src.models.constants import TaskType
@@ -11,8 +12,8 @@ class LocalizerSwin(nn.Module):
 
     def __init__(self, pretrained=True, img_size=512):
         super().__init__()
-        self.encoder = SwinEncoder(in_chans=3, img_size=img_size, pretrained=pretrained)
-        ch = self.encoder.feature_channels
+        self.encoder = SwinEncoderPretrained(in_chans=3, img_size=img_size, pretrained=pretrained) if pretrained else SwinEncoder(in_chans=3, img_size=img_size)
+        ch = self.encoder.feature_channels()
 
         self.decoder = SwinDecoder(ch)
         self.final_upsample = nn.Sequential(

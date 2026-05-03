@@ -1,6 +1,7 @@
 import torch
 from torch import nn
 
+from src.models.backbones.swin_encoder_pretrained import SwinEncoderPretrained
 from src.models.backbones.swin_encoder import SwinEncoder
 from src.models.constants import TaskType
 
@@ -36,8 +37,8 @@ class DamageSwinSiamese(nn.Module):
 
     def __init__(self, pretrained=True, img_size=512, num_classes=5):
         super().__init__()
-        self.encoder = SwinEncoder(in_chans=3, img_size=img_size, pretrained=pretrained)
-        ch = self.encoder.feature_channels  # [96, 192, 384, 768]
+        self.encoder = SwinEncoderPretrained(in_chans=3, img_size=img_size, pretrained=pretrained) if pretrained else SwinEncoder(in_chans=3, img_size=img_size)
+        ch = self.encoder.feature_channels()  # [96, 192, 384, 768]
 
         self.up1 = UpBlock(in_ch=2 * ch[3], skip_ch=2 * ch[2], out_ch=ch[2])
         self.up2 = UpBlock(in_ch=ch[2],     skip_ch=2 * ch[1], out_ch=ch[1])
