@@ -1,11 +1,7 @@
-# One-stage Swin-UNet for xView2 damage classification.
-#   1. Encoder swapped to our SwinEncoder (backbones/swin_encoder.py) so we inherit
-#      the ImageNet-pretrained loading + 3→6 channel stem inflation.
-# Architecture (decoder, skip connections, head) is otherwise preserved verbatim.
-
 import torch
 from torch import nn
 
+from src.models.backbones.swin_encoder_pretrained import SwinEncoderPretrained
 from src.models.backbones.swin_encoder import SwinEncoder
 from src.models.backbones.swin_decoder import SwinDecoder
 from src.models.constants import TaskType
@@ -21,8 +17,8 @@ class SwinUnet(nn.Module):
 
     def __init__(self, pretrained=True, img_size=512, in_chans=6, num_classes=5):
         super().__init__()
-        self.encoder = SwinEncoder(in_chans=in_chans, img_size=img_size, pretrained=pretrained)
-        ch = self.encoder.feature_channels
+        self.encoder = SwinEncoderPretrained(in_chans=in_chans, img_size=img_size, pretrained=pretrained) if pretrained else SwinEncoder(in_chans=in_chans, img_size=img_size)
+        ch = self.encoder.feature_channels()
 
         self.decoder = SwinDecoder(ch)
 

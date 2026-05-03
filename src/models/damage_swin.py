@@ -1,4 +1,5 @@
 import torch.nn as nn
+from src.models.backbones.swin_encoder_pretrained import SwinEncoderPretrained
 from src.models.backbones.swin_encoder import SwinEncoder
 from src.models.backbones.swin_decoder import SwinDecoder
 from src.models.constants import TaskType
@@ -15,8 +16,8 @@ class DamageSwin(nn.Module):
         super().__init__()
         in_chans = 7 if teacher_forcing else 6
         # Pretrained 3ch weights are inflated to 6/7ch in SwinEncoder to preserve ImageNet features
-        self.encoder = SwinEncoder(in_chans=in_chans, img_size=img_size, pretrained=pretrained)
-        ch = self.encoder.feature_channels
+        self.encoder = SwinEncoderPretrained(in_chans=in_chans, img_size=img_size, pretrained=pretrained) if pretrained else SwinEncoder(in_chans=in_chans, img_size=img_size)
+        ch = self.encoder.feature_channels()
 
         self.decoder = SwinDecoder(ch)
 
